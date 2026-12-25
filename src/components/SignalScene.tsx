@@ -2,136 +2,56 @@
 
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
-import { fibonacciSphere, keyShape, computerShape, wordShape, spatialOrder, pairWith } from "./shapes";
+import { computerShape, fibonacciSphere, filmShape, markShape, pairWith, spatialOrder, wordShape } from "./shapes";
+import { filmFragment, filmVertex, meshFragment, meshVertex, SHAPE } from "./meshShaders";
 
-// Ashima Arts 3D simplex noise (MIT)
-const noiseGLSL = /* glsl */ `
-vec3 mod289(vec3 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
-vec4 mod289(vec4 x) { return x - floor(x * (1.0 / 289.0)) * 289.0; }
-vec4 permute(vec4 x) { return mod289(((x * 34.0) + 1.0) * x); }
-vec4 taylorInvSqrt(vec4 r) { return 1.79284291400159 - 0.85373472095314 * r; }
-float snoise(vec3 v) {
-  const vec2 C = vec2(1.0 / 6.0, 1.0 / 3.0);
-  const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
-  vec3 i = floor(v + dot(v, C.yyy));
-  vec3 x0 = v - i + dot(i, C.xxx);
-  vec3 g = step(x0.yzx, x0.xyz);
-  vec3 l = 1.0 - g;
-  vec3 i1 = min(g.xyz, l.zxy);
-  vec3 i2 = max(g.xyz, l.zxy);
-  vec3 x1 = x0 - i1 + C.xxx;
-  vec3 x2 = x0 - i2 + C.yyy;
-  vec3 x3 = x0 - D.yyy;
-  i = mod289(i);
-  vec4 p = permute(permute(permute(
-            i.z + vec4(0.0, i1.z, i2.z, 1.0))
-          + i.y + vec4(0.0, i1.y, i2.y, 1.0))
-          + i.x + vec4(0.0, i1.x, i2.x, 1.0));
-  float n_ = 0.142857142857;
-  vec3 ns = n_ * D.wyz - D.xzx;
-  vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
-  vec4 x_ = floor(j * ns.z);
-  vec4 y_ = floor(j - 7.0 * x_);
-  vec4 x = x_ * ns.x + ns.yyyy;
-  vec4 y = y_ * ns.x + ns.yyyy;
-  vec4 h = 1.0 - abs(x) - abs(y);
-  vec4 b0 = vec4(x.xy, y.xy);
-  vec4 b1 = vec4(x.zw, y.zw);
-  vec4 s0 = floor(b0) * 2.0 + 1.0;
-  vec4 s1 = floor(b1) * 2.0 + 1.0;
-  vec4 sh = -step(h, vec4(0.0));
-  vec4 a0 = b0.xzyw + s0.xzyw * sh.xxyy;
-  vec4 a1 = b1.xzyw + s1.xzyw * sh.zzww;
-  vec3 p0 = vec3(a0.xy, h.x);
-  vec3 p1 = vec3(a0.zw, h.y);
-  vec3 p2 = vec3(a1.xy, h.z);
-  vec3 p3 = vec3(a1.zw, h.w);
-  vec4 norm = taylorInvSqrt(vec4(dot(p0, p0), dot(p1, p1), dot(p2, p2), dot(p3, p3)));
-  p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
-  vec4 m = max(0.6 - vec4(dot(x0, x0), dot(x1, x1), dot(x2, x2), dot(x3, x3)), 0.0);
-  m = m * m;
-  return 42.0 * dot(m * m, vec4(dot(p0, x0), dot(p1, x1), dot(p2, x2), dot(p3, x3)));
-}
-`;
-
-const coreVertex = /* glsl */ `
-uniform float uTime;
-uniform float uComputer;
-uniform float uKey;
-uniform float uWord;
-uniform float uWordScale;
-uniform float uWordY;
-attribute vec3 aComputer;
-attribute vec3 aKey;
-attribute vec3 aWord;
-varying float vNoise;
-${noiseGLSL}
-void main() {
-  vec3 dir = normalize(position);
-  // Two slow, low-frequency octaves for a soft, liquid surface
-  float n = snoise(dir * 0.9 + vec3(uTime * 0.05)) * 0.75
-          + snoise(dir * 1.8 - vec3(uTime * 0.04)) * 0.25;
-  vNoise = n;
-  vec3 p = position + dir * n * 0.3;
-  // The wordmark is stored one unit wide and sized to the heading on screen
-  vec3 word = aWord * uWordScale + vec3(0.0, uWordY, 0.0);
-  p = mix(p, word + dir * n * 0.04, uWord);
-  // Shapes keep a faint shimmer so they never look frozen
-  p = mix(p, aComputer + dir * n * 0.015, uComputer);
-  p = mix(p, aKey + dir * n * 0.015, uKey);
-
-  vec4 mv = modelViewMatrix * vec4(p, 1.0);
-  gl_PointSize = (1.5 + n * 0.8) * (5.0 / -mv.z);
-  gl_Position = projectionMatrix * mv;
-}
-`;
-
-const coreFragment = /* glsl */ `
-uniform vec3 uColor;
-uniform float uSolid;
-varying float vNoise;
-void main() {
-  vec2 c = gl_PointCoord - 0.5;
-  float d = dot(c, c);
-  if (d > 0.25) discard;
-  float soft = 1.0 - smoothstep(0.1, 0.25, d);
-  // Shapes read better evenly lit than with the sphere's noise shading
-  float a = mix(0.3 + smoothstep(-0.5, 0.7, vNoise) * 0.7, 1.0, uSolid) * soft;
-  vec3 col = mix(uColor * 0.45, mix(uColor, vec3(1.0), 0.35), smoothstep(-0.2, 0.8, vNoise));
-  gl_FragColor = vec4(col, a);
-}
-`;
-
-// Fewer points on phones keeps scrolling smooth
-const pointCount = () => (window.innerWidth < 640 ? 38000 : 60000);
-
-// TenantTool brand blue, lifted slightly so the key reads on black
-const TENANTTOOL_BLUE = new THREE.Color("#4a8fe7").lerp(new THREE.Color("#ffffff"), 0.35);
-
-// Mesh colour stops, blended by how far down the page you are
-const PALETTE = ["#d6e2ff", "#5eead4", "#a78bfa", "#f5b971"].map((c) => new THREE.Color(c));
-
-function colourAt(progress: number, target: THREE.Color) {
-  const scaled = Math.min(Math.max(progress, 0), 1) * (PALETTE.length - 1);
-  const i = Math.min(Math.floor(scaled), PALETTE.length - 2);
-  return target.lerpColors(PALETTE[i], PALETTE[i + 1], scaled - i);
+interface Stage {
+  // Section on the page, which holds an element marked data-mesh that the shape fits inside
+  id: string;
+  shape: (typeof SHAPE)[keyof typeof SHAPE];
+  base: string;
+  accent: string;
+  // Natural width and height of the shape
+  size: [number, number];
 }
 
-const TAU = Math.PI * 2;
+// One entry per section, top to bottom. The swarm is scrubbed between them by scrolling.
+const STAGES: Stage[] = [
+  { id: "hero", shape: SHAPE.word, base: "#a9c0ff", accent: "#ffffff", size: [1, 1] },
+  { id: "vision", shape: SHAPE.computer, base: "#7f9cc4", accent: "#5eead4", size: [3.2, 2.4] },
+  { id: "tenanttool", shape: SHAPE.mark, base: "#3f86ea", accent: "#f2f7ff", size: [2.2, 2.2] },
+  { id: "performhub", shape: SHAPE.film, base: "#a89bff", accent: "#d9ff57", size: [16 / 9, 1] },
+  { id: "build", shape: SHAPE.orb, base: "#9c84f5", accent: "#f5b971", size: [2.25, 2.25] },
+  { id: "outro", shape: SHAPE.word, base: "#f5b264", accent: "#fff3df", size: [1, 1] },
+];
 
-const smoothstep = (x: number) => {
-  const c = Math.min(Math.max(x, 0), 1);
-  return c * c * (3 - 2 * c);
+const FILM_STAGE = STAGES.findIndex((s) => s.shape === SHAPE.film);
+
+// PerformHub's own film, in the wide and tall cuts its site uses
+const FILMS = {
+  wide: { src: "/performhub/loop.mp4", poster: "/performhub/poster.jpg", density: "/performhub/density.png", aspect: 16 / 9 },
+  tall: { src: "/performhub/loop-tall.mp4", poster: "/performhub/poster-tall.jpg", density: "/performhub/density-tall.png", aspect: 9 / 16 },
 };
 
-// 1 when a section is centred in the viewport, easing to 0 away from it.
-// Takes a stable viewport height so a mobile address bar showing or hiding does not jolt it.
-function sectionFocus(id: string, viewH: number) {
-  const section = document.getElementById(id);
-  if (!section) return 0;
-  const r = section.getBoundingClientRect();
-  const offset = Math.abs(r.top + r.height / 2 - viewH / 2);
-  return smoothstep(1.4 - (offset / viewH) * 1.8);
+const CAMERA_Z = 7.5;
+const FOV = 45;
+const HALF_HEIGHT = Math.tan(THREE.MathUtils.degToRad(FOV / 2)) * CAMERA_Z;
+
+// Fewer points on phones keeps scrolling smooth
+const pointCount = () => (window.innerWidth < 640 ? 36000 : 72000);
+
+const clamp = THREE.MathUtils.clamp;
+
+interface Placement {
+  // Centre and size of the slot, in page pixels
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  fontSize: number;
+  // Scroll range over which the shape is held complete
+  from: number;
+  to: number;
 }
 
 export default function SignalScene({ className = "" }: { className?: string }) {
@@ -141,145 +61,282 @@ export default function SignalScene({ className = "" }: { className?: string }) 
     const mount = mountRef.current;
     if (!mount) return;
 
+    const root = document.documentElement;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+      renderer = new THREE.WebGLRenderer({ antialias: false, alpha: true, powerPreference: "high-performance" });
     } catch {
-      return; // No WebGL: the copy carries the page on its own
+      root.dataset.mesh = "off"; // No WebGL: show the wordmark as ordinary text instead
+      return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, window.innerWidth < 640 ? 1.5 : 2));
+    let pixelRatio = Math.min(window.devicePixelRatio, 2);
+    renderer.setPixelRatio(pixelRatio);
     renderer.setClearColor(0x000000, 0);
     renderer.domElement.style.cssText = "width:100%;height:100%;display:block";
     mount.appendChild(renderer.domElement);
 
+    let cancelled = false;
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
-    camera.position.set(0, 0, 6);
+    const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
+    camera.position.set(0, 0, CAMERA_Z);
 
-    const group = new THREE.Group();
-    scene.add(group);
+    // Every dot gets a place in every shape, paired up so that journeys stay short
+    const count = pointCount();
+    const geometry = new THREE.BufferGeometry();
+    const orb = fibonacciSphere(count, 1.5);
+    const order = spatialOrder(orb, 3);
+    const attribute = (name: string, values: Float32Array, size: number) =>
+      geometry.setAttribute(name, new THREE.BufferAttribute(values, size));
+    attribute("position", orb, 3);
 
-    // Noise-displaced point sphere that morphs into a computer and a key
-    const POINT_COUNT = pointCount();
-    const sphere = fibonacciSphere(POINT_COUNT, 1.5);
-    const order = spatialOrder(sphere);
-    const coreGeo = new THREE.BufferGeometry();
-    coreGeo.setAttribute("position", new THREE.BufferAttribute(sphere, 3));
-    coreGeo.setAttribute("aComputer", new THREE.BufferAttribute(pairWith(order, computerShape(POINT_COUNT)), 3));
-    coreGeo.setAttribute("aKey", new THREE.BufferAttribute(pairWith(order, keyShape(POINT_COUNT)), 3));
-    coreGeo.setAttribute("aWord", new THREE.BufferAttribute(new Float32Array(sphere.length), 3));
-    const coreUniforms = {
-      uTime: { value: 0 },
-      uWord: { value: 0 },
-      uWordScale: { value: 1 },
-      uWordY: { value: 0 },
-      uComputer: { value: 0 },
-      uKey: { value: 0 },
-      uSolid: { value: 0 },
-      uColor: { value: PALETTE[0].clone() },
+    const seeds = new Float32Array(count * 4);
+    for (let i = 0; i < seeds.length; i++) seeds[i] = Math.random();
+    attribute("aSeed", seeds, 4);
+
+    const computer = computerShape(count);
+    const computerOrder = spatialOrder(computer.points, 4);
+    attribute("aComputer", pairWith(order, computerOrder, computer.points, 4), 4);
+    attribute("aComputerNormal", pairWith(order, computerOrder, computer.normals, 3), 3);
+
+    const mark = markShape(count);
+    const markOrder = spatialOrder(mark.points, 4);
+    attribute("aMark", pairWith(order, markOrder, mark.points, 4), 4);
+    attribute("aMarkNormal", pairWith(order, markOrder, mark.normals, 3), 3);
+
+    const placeFilm = (density?: ImageData) => {
+      const points = filmShape(count, density);
+      attribute("aFilm", pairWith(order, spatialOrder(points, 3), points, 3), 3);
     };
-    const core = new THREE.Points(
-      coreGeo,
+    placeFilm();
+    attribute("aWord", new Float32Array(count * 4), 4);
+
+    const film = window.innerWidth < 640 ? FILMS.tall : FILMS.wide;
+    const uniforms = {
+      uTime: { value: 0 },
+      uIntro: { value: reduceMotion ? 1 : 0 },
+      uMix: { value: 0 },
+      uPixel: { value: pixelRatio },
+      uCameraZ: { value: CAMERA_Z },
+      uOpacity: { value: 1 },
+      uShapeA: { value: 0 },
+      uShapeB: { value: 0 },
+      uTurnA: { value: new THREE.Matrix3() },
+      uTurnB: { value: new THREE.Matrix3() },
+      uOffsetA: { value: new THREE.Vector3() },
+      uOffsetB: { value: new THREE.Vector3() },
+      uScaleA: { value: 1 },
+      uScaleB: { value: 1 },
+      uBaseA: { value: new THREE.Color() },
+      uBaseB: { value: new THREE.Color() },
+      uAccentA: { value: new THREE.Color() },
+      uAccentB: { value: new THREE.Color() },
+      uMarkTurn: { value: 0 },
+      uFilm: { value: null as THREE.Texture | null },
+      uFilmAspect: { value: film.aspect },
+      uFilmShow: { value: 0 },
+      uWordShare: { value: 1 },
+    };
+    const material = (halo: number) =>
       new THREE.ShaderMaterial({
-        vertexShader: coreVertex,
-        fragmentShader: coreFragment,
-        uniforms: coreUniforms,
+        vertexShader: meshVertex,
+        fragmentShader: meshFragment,
+        uniforms: { ...uniforms, uHalo: { value: halo } },
         transparent: true,
+        depthTest: false,
         depthWrite: false,
+        blending: THREE.AdditiveBlending,
+      });
+    const dots = new THREE.Points(geometry, material(0));
+    dots.frustumCulled = false;
+    scene.add(dots);
+
+    // A soft glow: a fraction of the same dots drawn again, large and very faint
+    const haloGeometry = new THREE.BufferGeometry();
+    const shareAttributes = () => {
+      for (const name of Object.keys(geometry.attributes)) haloGeometry.setAttribute(name, geometry.attributes[name]);
+    };
+    shareAttributes();
+    haloGeometry.setDrawRange(0, Math.floor(count / 14));
+    const halo = new THREE.Points(haloGeometry, material(1));
+    halo.frustumCulled = false;
+    scene.add(halo);
+
+    const filmPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(film.aspect, 1),
+      new THREE.ShaderMaterial({
+        vertexShader: filmVertex,
+        fragmentShader: filmFragment,
+        uniforms,
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+        side: THREE.DoubleSide,
         blending: THREE.AdditiveBlending,
       })
     );
-    group.add(core);
+    filmPlane.frustumCulled = false;
+    filmPlane.renderOrder = -1;
+    scene.add(filmPlane);
 
-    // Outer shell
-    const shellMat = new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.14 });
-    const shell = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.IcosahedronGeometry(2.35, 1)), shellMat);
-    group.add(shell);
+    // A still stands in until the film can play, and stays if the browser will not play it
+    const poster = new THREE.TextureLoader().load(film.poster, () => {
+      if (!cancelled && reduceMotion) render();
+    });
+    poster.generateMipmaps = false;
+    poster.minFilter = THREE.LinearFilter;
+    uniforms.uFilm.value = poster;
 
-    // Orbiting rings
-    const rings: THREE.Line[] = [];
-    for (let i = 0; i < 3; i++) {
-      const curve = new THREE.EllipseCurve(0, 0, 2.8 + i * 0.35, 2.8 + i * 0.35, 0, Math.PI * (1.2 + i * 0.25));
-      const ringGeo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(160));
-      const ring = new THREE.Line(
-        ringGeo,
-        new THREE.LineDashedMaterial({ color: 0xffffff, transparent: true, opacity: 0.22 - i * 0.05, dashSize: 0.06, gapSize: 0.08 })
-      );
-      ring.computeLineDistances();
-      ring.rotation.x = Math.PI / 2.4 + i * 0.4;
-      ring.rotation.y = i * 0.7;
-      rings.push(ring);
-      group.add(ring);
+    const densityImage = new Image();
+    densityImage.onload = () => {
+      if (cancelled) return;
+      const canvas = document.createElement("canvas");
+      canvas.width = densityImage.width;
+      canvas.height = densityImage.height;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+      ctx.drawImage(densityImage, 0, 0);
+      placeFilm(ctx.getImageData(0, 0, canvas.width, canvas.height));
+      shareAttributes();
+      if (reduceMotion) render();
+    };
+    densityImage.src = film.density;
+
+    // The film is only fetched as its section approaches, and only plays while in view
+    let video: HTMLVideoElement | null = null;
+    let videoTexture: THREE.VideoTexture | null = null;
+    let wantsPlay = false;
+    const runFilm = (distance: number) => {
+      if (reduceMotion) return;
+      if (!video && distance < 1.6) {
+        video = document.createElement("video");
+        video.muted = true;
+        video.loop = true;
+        video.playsInline = true;
+        video.preload = "auto";
+        video.src = film.src;
+        videoTexture = new THREE.VideoTexture(video);
+        videoTexture.generateMipmaps = false;
+      }
+      if (!video) return;
+      const near = distance < 1;
+      if (near !== wantsPlay) {
+        wantsPlay = near;
+        if (near) video.play().catch(() => {});
+        else video.pause();
+      }
+      if (uniforms.uFilm.value === poster && !video.paused && video.readyState >= 3 && video.currentTime > 0) {
+        uniforms.uFilm.value = videoTexture;
+      }
+    };
+
+    // Drifting dust, which gives the scroll a sense of depth
+    const DUST_SPAN = 16;
+    const dustPosition = new Float32Array(900 * 3);
+    for (let i = 0; i < dustPosition.length; i += 3) {
+      dustPosition[i] = (Math.random() - 0.5) * 22;
+      dustPosition[i + 1] = (Math.random() - 0.5) * DUST_SPAN;
+      dustPosition[i + 2] = -Math.random() * 9 + 1;
     }
+    const dustGeometry = new THREE.BufferGeometry();
+    dustGeometry.setAttribute("position", new THREE.BufferAttribute(dustPosition, 3));
+    const dustMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: 0.022, transparent: true, opacity: 0.4, depthWrite: false });
+    // Two copies, one above the other, so the field can wrap as it moves
+    const dust = [0, 1].map(() => new THREE.Points(dustGeometry, dustMaterial));
+    dust.forEach((d) => {
+      d.frustumCulled = false;
+      scene.add(d);
+    });
 
-    // Drifting dust field
-    const dustCount = 900;
-    const dustPos = new Float32Array(dustCount * 3);
-    for (let i = 0; i < dustCount; i++) {
-      const r = 4 + Math.random() * 10;
-      const t = Math.random() * Math.PI * 2;
-      const p = Math.acos(2 * Math.random() - 1);
-      dustPos[i * 3] = r * Math.sin(p) * Math.cos(t);
-      dustPos[i * 3 + 1] = r * Math.sin(p) * Math.sin(t);
-      // Keep dust well behind the camera so no particle balloons into a square
-      dustPos[i * 3 + 2] = Math.min(r * Math.cos(p) - 4, 2);
-    }
-    const dustGeo = new THREE.BufferGeometry();
-    dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
-    const dust = new THREE.Points(
-      dustGeo,
-      new THREE.PointsMaterial({ color: 0xffffff, size: 0.025, transparent: true, opacity: 0.45, depthWrite: false })
-    );
-    scene.add(dust);
-
-    // The wordmark is sampled from the heading's own font once it has loaded
-    const heading = document.getElementById("wordmark");
-    let wordReady = false;
-    let wordWidthPerEm = 1;
-    let cancelled = false;
-    if (heading) {
-      document.fonts.ready.then(() => {
-        if (cancelled) return;
-        const style = getComputedStyle(heading);
-        const fontSize = parseFloat(style.fontSize);
-        const spacing = (parseFloat(style.letterSpacing) || 0) / fontSize;
-        const word = wordShape("JOEFERGRAPHY", style.fontWeight, style.fontFamily, spacing, POINT_COUNT);
-        if (!word) return;
-        coreGeo.setAttribute("aWord", new THREE.BufferAttribute(pairWith(order, word.points), 3));
-        wordWidthPerEm = word.widthPerEm;
-        wordReady = true;
-      });
-    }
+    const sections = STAGES.map((stage) => {
+      const section = document.getElementById(stage.id);
+      return { section, slot: section?.querySelector<HTMLElement>("[data-mesh]") ?? section };
+    });
+    // The shader writes straight to the screen, so keep the colours exactly as given
+    const exact = (hex: string) => new THREE.Color().setStyle(hex, THREE.LinearSRGBColorSpace);
+    const colours = STAGES.map((s) => ({ base: exact(s.base), accent: exact(s.accent) }));
 
     // The canvas is sized to the large viewport (see .scene-canvas) so it does not change
     // height as a mobile address bar moves; only a width change (such as rotation) resizes it.
     let canvasW = 0;
     let canvasH = 1;
     let viewH = window.innerHeight;
-    const resize = () => {
+    let worldPerPx = 1;
+    let placements: Placement[] = [];
+
+    // Read the page once per layout change rather than on every frame
+    const measure = () => {
       const w = Math.max(1, mount.clientWidth);
       const h = Math.max(1, mount.clientHeight);
-      if (w === canvasW && Math.abs(h - canvasH) < 200) return;
-      canvasW = w;
-      canvasH = h;
-      viewH = window.innerHeight;
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      // Pull back on narrow screens so the sphere is not cropped
-      camera.position.z = w < 640 ? 10 : 7.5;
-      camera.updateProjectionMatrix();
+      if (w !== canvasW || Math.abs(h - canvasH) >= 200) {
+        canvasW = w;
+        canvasH = h;
+        viewH = window.innerHeight;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        worldPerPx = (HALF_HEIGHT * 2) / h;
+      }
+      const top = window.scrollY;
+      const maxScroll = Math.max(1, root.scrollHeight - viewH);
+      placements = sections.map(({ section, slot }) => {
+        if (!section || !slot) return { x: 0, y: 0, w: 1, h: 1, fontSize: 16, from: 0, to: 0 };
+        const s = section.getBoundingClientRect();
+        const r = slot.getBoundingClientRect();
+        // Sections taller than the screen hold their shape while they are read through
+        const spare = s.height - viewH;
+        const start = s.top + top + Math.min(spare / 2, 0);
+        const end = s.top + top + Math.max(spare, spare / 2);
+        const hold = viewH * 0.14;
+        return {
+          x: r.left + r.width / 2,
+          y: r.top + top + r.height / 2,
+          w: r.width,
+          h: r.height,
+          fontSize: parseFloat(getComputedStyle(slot).fontSize),
+          from: clamp(start - hold, 0, maxScroll),
+          to: clamp(end + hold, 0, maxScroll),
+        };
+      });
     };
-    resize();
-    window.addEventListener("resize", resize);
+    measure();
+    const layoutObserver = new ResizeObserver(() => {
+      measure();
+      if (reduceMotion) render();
+    });
+    layoutObserver.observe(document.body);
+    layoutObserver.observe(mount);
 
-    const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
-    const onPointer = (e: PointerEvent) => {
-      pointer.tx = (e.clientX / window.innerWidth) * 2 - 1;
-      pointer.ty = (e.clientY / window.innerHeight) * 2 - 1;
+    // Scroll position as a number of stages: 2 is the third shape, 2.5 halfway to the fourth
+    const stageAt = (scroll: number) => {
+      for (let i = 0; i < placements.length - 1; i++) {
+        const leave = placements[i].to;
+        const arrive = Math.max(placements[i + 1].from, leave + 1);
+        if (scroll <= leave) return i;
+        if (scroll < arrive) return i + (scroll - leave) / (arrive - leave);
+      }
+      return placements.length - 1;
     };
-    window.addEventListener("pointermove", onPointer);
+
+    // The wordmark is sampled from the heading's own font once it has loaded
+    const heading = sections[0].slot;
+    let wordReady = false;
+    let wordWidthPerEm = 1;
+    document.fonts.ready.then(() => {
+      if (cancelled || !heading) return;
+      const style = getComputedStyle(heading);
+      const spacing = (parseFloat(style.letterSpacing) || 0) / parseFloat(style.fontSize);
+      const word = wordShape("JOEFERGRAPHY", style.fontWeight, style.fontFamily, spacing, count);
+      if (word) {
+        attribute("aWord", pairWith(order, spatialOrder(word.points, 4), word.points, 4), 4);
+        shareAttributes();
+        wordWidthPerEm = word.widthPerEm;
+      }
+      wordReady = true;
+      measure();
+      if (reduceMotion) render();
+    });
 
     let scrollY = window.scrollY;
     const onScroll = () => {
@@ -288,74 +345,116 @@ export default function SignalScene({ className = "" }: { className?: string }) 
       if (reduceMotion) render();
     };
     window.addEventListener("scroll", onScroll, { passive: true });
+    const euler = new THREE.Euler();
+    const matrix4 = new THREE.Matrix4();
+
+    // Fit a stage's shape to its slot on the page and give it its own movement
+    const place = (index: number, time: number, turn: THREE.Matrix3, offset: THREE.Vector3) => {
+      const stage = STAGES[index];
+      const slot = placements[index];
+      // A slot taller than the screen keeps its shape centred while it is scrolled through
+      const spare = Math.max(0, (slot.h - viewH) / 2);
+      const middle = scrollY + viewH / 2;
+      const y = spare ? clamp(middle, slot.y - spare, slot.y + spare) : slot.y;
+      const centre = clamp((y - scrollY - canvasH / 2) / canvasH, -1.1, 1.1);
+      offset.set((slot.x - canvasW / 2) * worldPerPx, -centre * canvasH * worldPerPx, 0);
+      const width = stage.shape === SHAPE.film ? film.aspect : stage.size[0];
+      const fit = Math.min(slot.w / width, Math.min(slot.h, viewH) / stage.size[1]) * worldPerPx;
+      switch (stage.shape) {
+        case SHAPE.word: {
+          // About a dot and a half for each pixel of ink
+          const ink = wordWidthPerEm * slot.fontSize * slot.fontSize * 0.32;
+          uniforms.uWordShare.value = clamp((ink * 1.5) / count, 0.08, 1);
+          euler.set(0, 0, 0);
+          break;
+        }
+        case SHAPE.computer: {
+          // Turned towards the copy when it sits to one side of it
+          const aside = clamp(offset.x * 0.16, -0.42, 0.42);
+          euler.set(0.2 + centre * 0.4, -aside + Math.sin(time * 0.35) * 0.08, 0);
+          break;
+        }
+        case SHAPE.mark:
+          // Looking down across the map; scrolling turns the logo
+          euler.set(0.2, 0, 0);
+          uniforms.uMarkTurn.value = -0.34 - centre * 2.4 + Math.sin(time * 0.35) * 0.12;
+          break;
+        case SHAPE.film:
+          euler.set(centre * 0.35, 0, 0);
+          filmPlane.rotation.copy(euler);
+          filmPlane.position.copy(offset);
+          filmPlane.scale.setScalar(fit);
+          break;
+        default:
+          euler.set(0, time * 0.03, 0);
+      }
+      turn.setFromMatrix4(matrix4.makeRotationFromEuler(euler));
+      return stage.shape === SHAPE.word ? wordWidthPerEm * slot.fontSize * worldPerPx * 1.02 : fit;
+    };
+
+    // Step the detail down if the device cannot keep up
+    let slowFrames = 0;
+    let quality = 0;
+    const watchFrameRate = (dt: number) => {
+      if (quality >= 2 || dt > 0.25) return;
+      slowFrames = dt > 1 / 38 ? slowFrames + 1 : Math.max(0, slowFrames - 2);
+      if (slowFrames < 60) return;
+      slowFrames = 0;
+      quality++;
+      if (quality === 1) {
+        pixelRatio = Math.min(pixelRatio, 1.25);
+        uniforms.uPixel.value = pixelRatio;
+        renderer.setPixelRatio(pixelRatio);
+      } else {
+        geometry.setDrawRange(0, Math.floor(count * 0.55));
+      }
+    };
 
     const clock = new THREE.Clock();
-    const targetColour = new THREE.Color();
-    const root = document.documentElement;
-    let computer = 0;
-    let key = 0;
-    let word = 0;
+    let time = 0;
+    let current = stageAt(scrollY);
     let frame = 0;
 
     const render = () => {
-      const dt = Math.min(clock.getDelta(), 0.1);
-      const t = clock.elapsedTime;
-      coreUniforms.uTime.value = t;
-
-      // Time-based easing so morphs take the same time at any frame rate
+      if (!placements.length) return;
+      const delta = clock.getDelta();
+      const dt = Math.min(delta, 0.1);
       const rate = (perSecond: number) => (reduceMotion ? 1 : 1 - Math.exp(-perSecond * dt));
-      const ease = rate(2.8);
-      computer += (sectionFocus("vision", viewH) - computer) * ease;
-      key += (sectionFocus("tenanttool", viewH) - key) * ease;
-      word += ((wordReady ? Math.max(sectionFocus("hero", viewH), sectionFocus("outro", viewH)) : 0) - word) * rate(1.8);
-      const morph = Math.min(1, computer + key + word);
-      coreUniforms.uComputer.value = computer;
-      coreUniforms.uKey.value = key;
-      coreUniforms.uWord.value = word;
-
-      // Size and place the wordmark to sit just behind the heading at its resting position
-      const halfH = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
-      // Positions are worked out against the canvas, which starts at the top of the viewport
-      const worldPerPx = (halfH * 2) / canvasH;
-      if (heading) {
-        const rect = heading.getBoundingClientRect();
-        const fontSize = parseFloat(getComputedStyle(heading).fontSize);
-        coreUniforms.uWordScale.value = wordWidthPerEm * fontSize * worldPerPx * 1.04;
-        coreUniforms.uWordY.value = -(rect.top + scrollY + rect.height / 2 - canvasH / 2) * worldPerPx;
+      if (!reduceMotion) {
+        time += dt;
+        watchFrameRate(delta);
+        if (wordReady) uniforms.uIntro.value = Math.min(1, uniforms.uIntro.value + dt / 2.6);
       }
-      coreUniforms.uSolid.value = morph;
+      uniforms.uTime.value = time;
 
-      // Ease the colour towards the scroll position so it never jumps
-      const maxScroll = Math.max(1, root.scrollHeight - viewH);
-      colourAt(scrollY / maxScroll, targetColour).lerp(TENANTTOOL_BLUE, key);
-      const colour = coreUniforms.uColor.value;
-      colour.lerp(targetColour, rate(3));
-      shellMat.color.copy(colour);
-      shellMat.opacity = 0.14 * (1 - morph);
-      rings.forEach((r, i) => {
-        const m = r.material as THREE.LineDashedMaterial;
-        m.color.copy(colour);
-        m.opacity = (0.22 - i * 0.05) * (1 - morph);
-      });
+      // Follow the scroll closely, with just enough smoothing to take the steps out of a wheel
+      const target = stageAt(scrollY);
+      current += (target - current) * rate(9);
+      if (Math.abs(target - current) < 1e-4) current = target;
+      // Reduced motion swaps shapes rather than flying between them
+      const position = reduceMotion ? Math.round(current) : current;
+      const a = Math.min(Math.floor(position), STAGES.length - 1);
+      const b = Math.min(a + 1, STAGES.length - 1);
+      uniforms.uMix.value = position - a;
 
-      pointer.x += (pointer.tx - pointer.x) * 0.03;
-      pointer.y += (pointer.ty - pointer.y) * 0.03;
+      uniforms.uShapeA.value = STAGES[a].shape;
+      uniforms.uShapeB.value = STAGES[b].shape;
+      uniforms.uScaleA.value = place(a, time, uniforms.uTurnA.value, uniforms.uOffsetA.value);
+      uniforms.uScaleB.value = place(b, time, uniforms.uTurnB.value, uniforms.uOffsetB.value);
+      uniforms.uBaseA.value.copy(colours[a].base);
+      uniforms.uAccentA.value.copy(colours[a].accent);
+      uniforms.uBaseB.value.copy(colours[b].base);
+      uniforms.uAccentB.value.copy(colours[b].accent);
 
-      // Shapes face the viewer with a gentle turn; the mesh itself stays centred.
-      // The wordmark faces straight on so it lines up with the heading.
-      // The free spin is matched to the nearest equivalent angle so it never unwinds.
-      const total = Math.max(morph, 1e-3);
-      const spin = t * 0.05;
-      const sway = ((Math.sin(t * 0.3) * 0.15 - 0.2) * (computer + key)) / total;
-      const facing = sway + TAU * Math.round((spin - sway) / TAU);
-      const parallax = THREE.MathUtils.lerp(0.3, 0.1, word / total);
-      group.rotation.y = THREE.MathUtils.lerp(spin, facing, morph) + pointer.x * parallax;
-      const tilt = (computer * 0.32 + key * 0.08) / total;
-      group.rotation.x = THREE.MathUtils.lerp(pointer.y * 0.2 + scrollY * 0.0002, tilt + pointer.y * parallax * 0.3, morph);
-      group.scale.setScalar(1 + computer * 0.12 + key * 0.15);
-      shell.rotation.z = -t * 0.03;
-      rings.forEach((r, i) => (r.rotation.z = t * (0.04 + i * 0.02) * (i % 2 ? -1 : 1)));
-      dust.rotation.y = t * 0.008;
+      const fromFilm = Math.abs(position - FILM_STAGE);
+      runFilm(fromFilm);
+      uniforms.uFilmShow.value = THREE.MathUtils.smoothstep(1 - fromFilm * 3.2, 0, 1);
+      filmPlane.visible = uniforms.uFilmShow.value > 0.001;
+
+      // Dust slides past at a fraction of the scroll speed
+      const drift = (((scrollY * worldPerPx * 0.22 + time * 0.03) % DUST_SPAN) + DUST_SPAN) % DUST_SPAN;
+      dust[0].position.y = drift;
+      dust[1].position.y = drift - DUST_SPAN;
 
       renderer.render(scene, camera);
       if (!reduceMotion) frame = requestAnimationFrame(render);
@@ -365,16 +464,23 @@ export default function SignalScene({ className = "" }: { className?: string }) 
     return () => {
       cancelled = true;
       cancelAnimationFrame(frame);
-      window.removeEventListener("resize", resize);
-      window.removeEventListener("pointermove", onPointer);
+      layoutObserver.disconnect();
       window.removeEventListener("scroll", onScroll);
-      scene.traverse((obj) => {
-        const o = obj as THREE.Mesh;
-        o.geometry?.dispose();
-        const m = o.material as THREE.Material | THREE.Material[] | undefined;
-        if (Array.isArray(m)) m.forEach((x) => x.dispose());
-        else m?.dispose();
-      });
+      geometry.dispose();
+      haloGeometry.dispose();
+      dustGeometry.dispose();
+      dustMaterial.dispose();
+      (dots.material as THREE.Material).dispose();
+      (halo.material as THREE.Material).dispose();
+      filmPlane.geometry.dispose();
+      filmPlane.material.dispose();
+      poster.dispose();
+      videoTexture?.dispose();
+      if (video) {
+        video.pause();
+        video.removeAttribute("src");
+        video.load();
+      }
       renderer.dispose();
       mount.removeChild(renderer.domElement);
     };

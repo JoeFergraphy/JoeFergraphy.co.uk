@@ -10,8 +10,8 @@ export const metadata: Metadata = {
     default: 'Joefergraphy | Specialist Software Development Company UK',
     template: '%s | Joefergraphy',
   },
-  description: 'Joefergraphy is a UK software company offering specialist software development: custom software, SaaS products, web applications and AI integration. Makers of TenantTool.',
-  keywords: ['software development company UK', 'specialist software development', 'custom software development UK', 'bespoke software UK', 'SaaS development UK', 'Joefergraphy', 'TenantTool'],
+  description: 'Joefergraphy is a UK software company offering specialist software development: custom software, SaaS products, web applications and AI integration. Makers of TenantTool and PerformHub.',
+  keywords: ['software development company UK', 'specialist software development', 'custom software development UK', 'bespoke software UK', 'SaaS development UK', 'Joefergraphy', 'TenantTool', 'PerformHub'],
   authors: [{ name: 'Joefergraphy Limited' }],
   creator: 'Joefergraphy Limited',
   publisher: 'Joefergraphy Limited',
@@ -55,12 +55,12 @@ export const metadata: Metadata = {
     url: 'https://joefergraphy.co.uk',
     siteName: 'Joefergraphy Limited',
     title: 'UK Software Development',
-    description: 'Joefergraphy is a UK software company offering specialist software development: custom software, SaaS products, web applications and AI integration. Makers of TenantTool.',
+    description: 'Joefergraphy is a UK software company offering specialist software development: custom software, SaaS products, web applications and AI integration. Makers of TenantTool and PerformHub.',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'UK Software Development',
-    description: 'Joefergraphy is a UK software company offering specialist software development: custom software, SaaS products, web applications and AI integration. Makers of TenantTool.',
+    description: 'Joefergraphy is a UK software company offering specialist software development: custom software, SaaS products, web applications and AI integration. Makers of TenantTool and PerformHub.',
   },
   verification: {
     google: 'IxeybyQjZ_GYb1Fcps4U7lTLggTOcQWQKH-6INdVKGk', // Replace with your actual verification token when available

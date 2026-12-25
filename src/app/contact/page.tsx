@@ -8,6 +8,7 @@ import Scramble from '@/components/Scramble';
 const ENQUIRY_TYPES = [
   { id: 'custom', label: 'Custom software', placeholder: 'What would you like built, who is it for, and is there a deadline or budget in mind?' },
   { id: 'tenanttool', label: 'TenantTool', placeholder: 'How can we help with TenantTool?' },
+  { id: 'performhub', label: 'PerformHub', placeholder: 'How can we help with PerformHub?' },
   { id: 'general', label: 'General', placeholder: '' },
 ] as const;
 
@@ -15,7 +16,7 @@ type EnquiryType = (typeof ENQUIRY_TYPES)[number]['id'];
 
 export default function ContactForm() {
   const [enquiry, setEnquiry] = useState<EnquiryType>('general');
-  const enquiryType = ENQUIRY_TYPES.find((t) => t.id === enquiry) ?? ENQUIRY_TYPES[2];
+  const enquiryType = ENQUIRY_TYPES.find((t) => t.id === enquiry) ?? ENQUIRY_TYPES[0];
   const [formData, setFormData] = useState({
     name: '',
     email: '',

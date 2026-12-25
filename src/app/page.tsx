@@ -5,7 +5,26 @@ import { FiArrowUpRight, FiArrowRight } from "react-icons/fi";
 import SignalScene from "@/components/SignalScene";
 import Scramble from "@/components/Scramble";
 
-const TENANTTOOL_URL = "https://tenanttool.co.uk/";
+// Each product section gets its own shape in the mesh, set up in SignalScene
+const products = [
+  {
+    id: "tenanttool",
+    name: "TenantTool",
+    body: "Property management for UK landlords, from one flat to a whole estate.",
+    url: "https://tenanttool.co.uk/",
+    domain: "tenanttool.co.uk",
+    slot: "my-6 w-full h-[38vh] sm:my-8 sm:h-[46vh]",
+  },
+  {
+    id: "performhub",
+    name: "PerformHub",
+    body: "Training plans built with your AI assistant, from your Garmin, Strava and Apple Health data.",
+    url: "https://performhub.co.uk/",
+    domain: "performhub.co.uk",
+    // The film fades to black at its edges, so it can tuck under the text
+    slot: "w-full -mb-20 -mt-10 aspect-[9/16] sm:-mb-14 sm:-mt-10 sm:aspect-video sm:max-h-[84vh] sm:w-[112vw]",
+  },
+];
 
 const principles = [
   { title: "Useful first", body: "Software that removes real work from real businesses, not features for their own sake." },
@@ -33,14 +52,13 @@ export default function Home() {
       {/* 3D scene fixed behind everything */}
       <SignalScene className="scene-canvas fixed inset-x-0 top-0 z-0" />
 
-
       <main className="relative z-10">
         {/* Hero */}
         <section id="hero" className="relative flex min-h-[100svh] flex-col items-center justify-center px-4 text-center">
           {/* Invisible: the mesh draws the wordmark and sizes itself from this heading */}
           <h1
-            id="wordmark"
-            className="select-none font-display text-[11vw] font-medium leading-[0.85] tracking-[-0.06em] text-transparent sm:text-[8vw] lg:text-[6.5rem]"
+            data-mesh
+            className="wordmark select-none font-display text-[11vw] font-medium leading-[0.85] tracking-[-0.06em] sm:text-[8vw] lg:text-[6.5rem]"
           >
             JOEFERGRAPHY
           </h1>
@@ -59,7 +77,7 @@ export default function Home() {
 
           <motion.a
             href="#vision"
-            className="absolute bottom-8 font-mono text-[10px] uppercase tracking-[0.3em] text-foreground/50 transition-colors hover:text-foreground"
+            className="absolute bottom-8 font-mono text-[10px] uppercase tracking-[0.3em] text-foreground/60 transition-colors hover:text-foreground"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ delay: 2.4, duration: 1 }}
@@ -68,56 +86,59 @@ export default function Home() {
           </motion.a>
         </section>
 
-        {/* Vision: the mesh becomes a computer behind this section */}
-        <section id="vision" className="flex min-h-screen items-center justify-center px-4 py-20 text-center sm:px-8">
-          <motion.div {...fadeUp} className="legible mx-auto w-full max-w-4xl">
-            <p className="mb-5 font-mono text-[10px] uppercase tracking-[0.3em] text-foreground/60">Our vision</p>
-            <h2 className="mx-auto max-w-2xl font-display text-3xl font-medium leading-[1.05] sm:text-[2.75rem]">
-              Professional, useful SaaS, built on next-generation technology.
-            </h2>
-            <div className="mt-14 grid gap-10 sm:grid-cols-3 sm:gap-8">
-              {principles.map((item, i) => (
-                <motion.div
-                  key={item.title}
-                  initial={{ opacity: 0, y: 12 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.15 + i * 0.1, duration: 0.6 }}
-                >
-                  <span className="font-mono text-[11px] text-foreground/45">{String(i + 1).padStart(2, "0")}</span>
-                  <h3 className="mt-2 text-lg font-medium">{item.title}</h3>
-                  <p className="mx-auto mt-2 max-w-xs text-[13px] leading-relaxed text-foreground/70">{item.body}</p>
-                </motion.div>
-              ))}
-            </div>
-          </motion.div>
+        {/* Vision: the mesh becomes a computer beside the copy */}
+        <section id="vision" className="flex min-h-[100svh] items-center px-6 py-20 sm:px-8">
+          <div className="mx-auto grid w-full max-w-6xl items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
+            <div data-mesh className="h-[36vh] lg:order-2 lg:h-[62vh]" aria-hidden="true" />
+            <motion.div {...fadeUp} className="legible">
+              <h2 className="max-w-xl text-balance font-display text-3xl font-medium leading-[1.05] sm:text-[2.75rem]">
+                Professional, useful SaaS, built on next-generation technology.
+              </h2>
+              <dl className="mt-10 max-w-md space-y-6">
+                {principles.map((item) => (
+                  <div key={item.title}>
+                    <dt className="text-lg font-medium">{item.title}</dt>
+                    <dd className="mt-1 text-sm leading-relaxed text-foreground/70">{item.body}</dd>
+                  </div>
+                ))}
+              </dl>
+            </motion.div>
+          </div>
         </section>
 
-        {/* TenantTool: the mesh becomes a key between the name and the link */}
-        <section id="tenanttool" className="relative flex min-h-[100svh] flex-col items-center justify-center px-4 py-16 text-center sm:px-8">
-          <motion.h2 {...fadeUp} className="legible font-display text-3xl font-medium sm:text-4xl">
-            TenantTool
-          </motion.h2>
-
-          {/* The key sits here */}
-          <div className="h-[34vh] sm:h-[38vh]" aria-hidden="true" />
-
-          <motion.a
-            {...fadeUp}
-            href={TENANTTOOL_URL}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="legible group inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-foreground/70 transition-colors hover:text-foreground"
+        {/* Products: TenantTool's logo, then PerformHub's film, both drawn by the mesh */}
+        {products.map((product) => (
+          <section
+            key={product.id}
+            id={product.id}
+            className="relative flex min-h-[100svh] flex-col items-center justify-center px-6 py-16 text-center sm:px-8"
           >
-            tenanttool.co.uk
-            <FiArrowUpRight className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-          </motion.a>
-        </section>
+            <motion.div {...fadeUp} className="legible relative z-10">
+              <h2 className="font-display text-4xl font-medium sm:text-5xl">{product.name}</h2>
+              <p className="mx-auto mt-4 max-w-md text-balance text-sm leading-relaxed text-foreground/70 sm:text-base">{product.body}</p>
+            </motion.div>
+
+            {/* The shape sits here */}
+            <div data-mesh className={`shrink-0 ${product.slot}`} aria-hidden="true" />
+
+            <motion.a
+              {...fadeUp}
+              href={product.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="legible group relative z-10 inline-flex items-center gap-2 py-2 font-mono text-[11px] uppercase tracking-[0.25em] text-foreground/80 transition-colors hover:text-foreground"
+            >
+              {product.domain}
+              <FiArrowUpRight className="transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </motion.a>
+          </section>
+        ))}
 
         {/* Custom software requests */}
-        <section id="build" className="flex min-h-screen items-center justify-center px-4 py-24 text-center sm:px-8">
-          <motion.div {...fadeUp} className="legible mx-auto w-full max-w-4xl">
-            <p className="mb-5 font-mono text-[10px] uppercase tracking-[0.3em] text-foreground/60">Custom software</p>
+        <section id="build" className="relative flex min-h-[100svh] items-center justify-center px-6 py-24 text-center sm:px-8">
+          {/* The orb wraps the copy; on phones it is wider than the screen so its edge clears the text */}
+          <div data-mesh className="absolute inset-y-0 -inset-x-[45vw] sm:inset-x-0" aria-hidden="true" />
+          <motion.div {...fadeUp} className="legible relative mx-auto w-full max-w-xl">
             <h2 className="mx-auto max-w-2xl font-display text-3xl font-medium leading-[1.05] sm:text-[2.75rem]">
               Need something built?
             </h2>
@@ -126,7 +147,7 @@ export default function Home() {
               Tell us the problem and we will scope the solution.
             </p>
 
-            <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-10 grid gap-x-8 gap-y-7 sm:grid-cols-2">
               {offerings.map((item, i) => (
                 <motion.div
                   key={item.title}
@@ -145,10 +166,10 @@ export default function Home() {
               ))}
             </div>
 
-            <ol className="mx-auto mt-12 flex max-w-2xl flex-col items-center justify-center gap-3 font-mono text-[10px] uppercase tracking-[0.2em] text-foreground/50 sm:flex-row sm:gap-6">
+            <ol className="mt-10 flex flex-col items-center justify-center gap-3 whitespace-nowrap text-[13px] text-foreground/80 sm:flex-row sm:gap-6">
               {["Tell us what you need", "We scope and quote", "We build and support it"].map((step, i) => (
                 <li key={step} className="flex items-center gap-2">
-                  <span className="text-foreground/30">{String(i + 1).padStart(2, "0")}</span>
+                  <span className="text-foreground/50">{i + 1}</span>
                   {step}
                 </li>
               ))}
@@ -175,8 +196,9 @@ export default function Home() {
         {/* Closing wordmark: the mesh forms the name again, mirroring the hero */}
         <section id="outro" className="relative flex min-h-[100svh] flex-col items-center justify-center px-4 text-center">
           <div
+            data-mesh
             aria-hidden="true"
-            className="select-none font-display text-[11vw] font-medium leading-[0.85] tracking-[-0.06em] text-transparent sm:text-[8vw] lg:text-[6.5rem]"
+            className="wordmark select-none font-display text-[11vw] font-medium leading-[0.85] tracking-[-0.06em] sm:text-[8vw] lg:text-[6.5rem]"
           >
             JOEFERGRAPHY
           </div>

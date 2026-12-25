@@ -2,20 +2,20 @@ import { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Contact Us',
-  description: 'Contact Joefergraphy about custom software development, SaaS products or TenantTool. UK software company.',
-  keywords: ['contact', 'Joefergraphy', 'TenantTool'],
+  description: 'Contact Joefergraphy about custom software development, TenantTool or PerformHub. UK software company.',
+  keywords: ['contact', 'Joefergraphy', 'TenantTool', 'PerformHub'],
   alternates: {
     canonical: 'https://joefergraphy.co.uk/contact/',
   },
   openGraph: {
     title: 'Contact Us | Joefergraphy Limited',
-    description: 'Contact Joefergraphy about custom software development, SaaS products or TenantTool. UK software company.',
+    description: 'Contact Joefergraphy about custom software development, TenantTool or PerformHub. UK software company.',
     url: 'https://joefergraphy.co.uk/contact/',
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Contact Us | Joefergraphy Limited',
-    description: 'Contact Joefergraphy about custom software development, SaaS products or TenantTool. UK software company.',
+    description: 'Contact Joefergraphy about custom software development, TenantTool or PerformHub. UK software company.',
   },
 };
 
@@ -34,7 +34,7 @@ export default function ContactLayout({
             "@context": "https://schema.org",
             "@type": "ContactPage",
             "name": "Contact Joefergraphy Limited",
-            "description": "Contact Joefergraphy about custom software development, SaaS products or TenantTool. UK software company.",
+            "description": "Contact Joefergraphy about custom software development, TenantTool or PerformHub. UK software company.",
             "mainEntityOfPage": {
               "@type": "WebPage",
               "@id": "https://joefergraphy.co.uk/contact/"

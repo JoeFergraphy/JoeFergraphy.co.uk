@@ -17,7 +17,7 @@ export function SiteHeader() {
 export function SiteFooter() {
   return (
     <footer className="relative z-10 border-t border-foreground/10 px-4 pb-8 pt-12 sm:px-8">
-      <div className="mx-auto grid max-w-5xl gap-10 sm:grid-cols-3">
+      <div className="mx-auto grid max-w-5xl gap-10 sm:grid-cols-2 lg:grid-cols-4">
         <div>
           <p className="font-display text-lg font-medium">Joefergraphy Limited</p>
           <p className="mt-2 max-w-xs text-sm leading-relaxed text-foreground/55">
@@ -34,6 +34,17 @@ export function SiteFooter() {
                 </a>
               </li>
             ))}
+          </ul>
+        </nav>
+        <nav aria-label="Products">
+          <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-foreground/40">Products</p>
+          <ul className="mt-3 space-y-2 text-sm">
+            <li>
+              <a href="https://tenanttool.co.uk/" className="text-foreground/65 transition-colors hover:text-foreground">TenantTool</a>
+            </li>
+            <li>
+              <a href="https://performhub.co.uk/" className="text-foreground/65 transition-colors hover:text-foreground">PerformHub</a>
+            </li>
           </ul>
         </nav>
         <div>

@@ -50,6 +50,15 @@ h1, h2, h3, h4, h5, h6 {
   height: 100lvh;
 }
 
+/* The mesh draws this text, so it only shows itself when there is no WebGL */
+.wordmark {
+  color: transparent;
+}
+
+[data-mesh="off"] .wordmark {
+  color: var(--foreground);
+}
+
 /* Keeps copy readable where it sits over the mesh */
 .legible {
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7), 0 0 10px rgba(0, 0, 0, 0.5);
