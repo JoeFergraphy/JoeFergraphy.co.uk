@@ -17,8 +17,7 @@ export function FilmStrip({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** The SVG filters behind the worn frames and the dirty lettering */
-export function FilmFilters() {
+function FilmFilters() {
   return (
     <svg aria-hidden="true" width="0" height="0" className="absolute">
       {/* Roughens the edges of the frames, like the gate of an old camera */}
@@ -27,34 +26,6 @@ export function FilmFilters() {
         <feDisplacementMap in="SourceGraphic" scale="7" xChannelSelector="R" yChannelSelector="G" />
         <feGaussianBlur stdDeviation="0.6" />
       </filter>
-      {/* The same rough edge cut out of a picture, leaving the picture itself alone */}
-      <filter id="worn-cut">
-        <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="9" />
-        <feDisplacementMap in="SourceAlpha" scale="10" xChannelSelector="R" yChannelSelector="G" />
-        <feGaussianBlur stdDeviation="0.6" result="edge" />
-        <feComposite in="SourceGraphic" in2="edge" operator="in" />
-      </filter>
-      {/* Ragged, chipped letters, with a gentler set for small type. Each has three
-          versions, swapped like film frames so the dirt moves */}
-      {[
-        { id: "dirty", ragged: 4, grain: 5.4, chips: 10.4 },
-        { id: "dirty-small", ragged: 2, grain: 5.7, chips: 12.6 },
-      ].flatMap((set) =>
-        [3, 11, 27].map((seed, i) => (
-          <filter key={set.id + seed} id={`${set.id}-${i + 1}`} x="-4%" y="-8%" width="108%" height="116%" colorInterpolationFilters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="3" seed={seed} result="rough" />
-            <feDisplacementMap in="SourceGraphic" in2="rough" scale={set.ragged} xChannelSelector="R" yChannelSelector="G" result="ragged" />
-            {/* Fine grain eaten out of the ink */}
-            <feTurbulence type="fractalNoise" baseFrequency="0.75" numOctaves="2" seed={seed + 1} />
-            <feColorMatrix values={`0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -7.5 ${set.grain}`} result="grain" />
-            <feComposite in="ragged" in2="grain" operator="in" result="grainy" />
-            {/* Larger chips and scuffs */}
-            <feTurbulence type="fractalNoise" baseFrequency="0.06 0.14" numOctaves="4" seed={seed + 2} />
-            <feColorMatrix values={`0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -14 ${set.chips}`} result="chips" />
-            <feComposite in="grainy" in2="chips" operator="in" />
-          </filter>
-        )),
-      )}
     </svg>
   );
 }
@@ -99,7 +70,7 @@ export function FilmSection({ title, still, children }: { title: string; still: 
 }
 
 /** A dim still from the homepage film, dark enough to read over */
-export function Still({ name, className = "brightness-[0.42]" }: { name: string; className?: string }) {
+export function Still({ name }: { name: string }) {
   // eslint-disable-next-line @next/next/no-img-element
-  return <img src={`/film/stills/${name}.jpg`} alt="" loading="lazy" className={`absolute inset-0 h-full w-full object-cover ${className}`} />;
+  return <img src={`/film/stills/${name}.jpg`} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover brightness-[0.42]" />;
 }

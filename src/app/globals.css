@@ -34,6 +34,12 @@ body {
   overflow-x: hidden;
 }
 
+/* The homepage is a single screen, so it never scrolls */
+body:has(> .one-screen) {
+  min-height: 0;
+  overflow: hidden;
+}
+
 ::selection {
   background: var(--foreground);
   color: #000;
@@ -173,144 +179,9 @@ h1, h2, h3, h4, h5, h6 {
   83% { transform: translate(-1px, -1px); }
 }
 
-/* Letters with grain, chips and ragged edges, redrawn six times a second */
-.dirty {
-  filter: url(#dirty-1);
-  animation: dirty 0.5s steps(1) infinite;
-}
-
-@keyframes dirty {
-  0% { filter: url(#dirty-1); }
-  33% { filter: url(#dirty-2); }
-  66% { filter: url(#dirty-3); }
-}
-
-.dirty-small {
-  font-weight: 700;
-  filter: url(#dirty-small-1);
-  animation: dirty-small 0.5s steps(1) infinite;
-}
-
-@keyframes dirty-small {
-  0% { filter: url(#dirty-small-1); }
-  33% { filter: url(#dirty-small-2); }
-  66% { filter: url(#dirty-small-3); }
-}
-
-/* Small letters cannot lose as much and still be read */
-@media (max-width: 767px) {
-  .dirty {
-    filter: url(#dirty-small-1);
-    animation-name: dirty-small;
-  }
-}
-
-/* A worn frame that shows what is behind it, unlike .film-edge */
-.film-cut {
-  overflow: hidden;
-  border-radius: 28px;
-  filter: url(#worn-cut);
-}
-
-/* The picture jumping in the projector gate */
-.film-gate {
-  animation: film-gate 3.1s steps(1) infinite;
-}
-
-@keyframes film-gate {
-  0%, 100% { transform: translate(0, 0); }
-  9% { transform: translate(1px, -2px); }
-  21% { transform: translate(-2px, 1px); }
-  34% { transform: translate(0, 2px); }
-  46% { transform: translate(2px, 16px); }
-  49% { transform: translate(0, -7px); }
-  52% { transform: translate(0, 1px); }
-  68% { transform: translate(-1px, -2px); }
-  83% { transform: translate(2px, 1px); }
-}
-
-/* Scrolling pulls the frames through in jerks. Without scroll-driven animation
-   they simply scroll. */
-@supports (animation-timeline: view()) {
-  .film-back {
-    animation: film-back steps(1) both;
-    animation-timeline: scroll(root);
-    animation-range: 0 85svh;
-  }
-
-  .film-back-shade {
-    animation: film-back-shade linear both;
-    animation-timeline: scroll(root);
-    animation-range: 0 85svh;
-  }
-
-  .film-jank-a,
-  .film-jank-b {
-    animation: film-jank-a steps(1) both;
-    animation-timeline: view();
-    animation-range: cover 0% cover 100%;
-  }
-
-  .film-jank-b {
-    animation-name: film-jank-b;
-  }
-}
-
-@keyframes film-back {
-  0% { transform: none; }
-  14% { transform: translateY(-5px) scale(0.985) rotate(0.15deg); }
-  30% { transform: translateY(4px) scale(0.965) rotate(-0.25deg); }
-  48% { transform: translateY(-6px) scale(0.945) rotate(0.2deg); }
-  66% { transform: translateY(3px) scale(0.925) rotate(-0.15deg); }
-  84%, 100% { transform: scale(0.91); }
-}
-
-@keyframes film-back-shade {
-  to { opacity: 0.45; }
-}
-
-/* Held still through the middle, where the words are read */
-@keyframes film-jank-a {
-  0% { transform: translate(-10px, 46px) rotate(-1.6deg); }
-  8% { transform: translate(8px, 20px) rotate(0.9deg); }
-  15% { transform: translate(-6px, 38px) rotate(-0.8deg); }
-  22% { transform: translate(5px, 8px) rotate(0.6deg); }
-  28% { transform: translate(-3px, 18px) rotate(-0.4deg); }
-  34% { transform: translate(2px, -5px) rotate(0.2deg); }
-  39% { transform: none; }
-  64% { transform: translate(-3px, -12px) rotate(0.3deg); }
-  71% { transform: translate(5px, 6px) rotate(-0.5deg); }
-  78% { transform: translate(-6px, -24px) rotate(0.8deg); }
-  86% { transform: translate(7px, -10px) rotate(-1deg); }
-  93%, 100% { transform: translate(-9px, -40px) rotate(1.4deg); }
-}
-
-@keyframes film-jank-b {
-  0% { transform: translate(12px, 30px) rotate(1.5deg); }
-  10% { transform: translate(-8px, 48px) rotate(-1.1deg); }
-  17% { transform: translate(6px, 14px) rotate(0.7deg); }
-  25% { transform: translate(-4px, 26px) rotate(-0.6deg); }
-  31% { transform: translate(3px, -7px) rotate(0.3deg); }
-  38% { transform: none; }
-  63% { transform: translate(4px, 9px) rotate(-0.3deg); }
-  70% { transform: translate(-5px, -14px) rotate(0.6deg); }
-  80% { transform: translate(6px, -4px) rotate(-0.9deg); }
-  90%, 100% { transform: translate(-10px, -34px) rotate(-1.5deg); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  :root {
-    scroll-behavior: auto;
-  }
-
   .film-grain,
-  .film-weave,
-  .film-gate,
-  .film-back,
-  .film-jank-a,
-  .film-jank-b,
-  .dirty,
-  .dirty-small {
+  .film-weave {
     animation: none;
   }
 }

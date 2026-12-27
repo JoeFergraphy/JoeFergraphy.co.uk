@@ -2,8 +2,6 @@
 // Server-rendered so every link is crawlable.
 
 const pageLinks = [
-  { name: "TenantTool", href: "https://tenanttool.co.uk/" },
-  { name: "PerformHub", href: "https://performhub.co.uk/" },
   { name: "Services", href: "/services/" },
   { name: "Contact", href: "/contact/" },
   { name: "Privacy", href: "/privacy/" },
