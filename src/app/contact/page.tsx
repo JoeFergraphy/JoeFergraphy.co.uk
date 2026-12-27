@@ -7,9 +7,7 @@ import { FilmStrip, Frame, Still } from '@/components/FilmStrip';
 import { type } from '@/components/SiteChrome';
 
 const ENQUIRY_TYPES = [
-  { id: 'custom', label: 'Custom software', placeholder: 'What would you like built, who is it for, and is there a deadline or budget in mind?' },
-  { id: 'tenanttool', label: 'TenantTool', placeholder: 'How can we help with TenantTool?' },
-  { id: 'performhub', label: 'PerformHub', placeholder: 'How can we help with PerformHub?' },
+  { id: 'custom', label: 'Bespoke software', placeholder: 'What is the problem, who does it affect, and is there a deadline or budget in mind?' },
   { id: 'general', label: 'General', placeholder: '' },
 ] as const;
 
@@ -104,10 +102,10 @@ export default function ContactForm() {
         <Link href="/" className="absolute inset-x-0 top-6 mx-auto flex min-h-11 w-fit items-center text-[13px] font-medium uppercase tracking-[-0.02em] underline-offset-4 hover:underline">
           Joefergraphy Limited
         </Link>
-        <h1 className="film-title">{enquiry === 'custom' ? 'Request custom software' : 'Get in touch'}</h1>
+        <h1 className="film-title">{enquiry === 'custom' ? 'Tell us the problem' : 'Get in touch'}</h1>
         <p className="mt-4 max-w-[46ch] text-balance text-[16px] leading-[1.5]">
           {enquiry === 'custom'
-            ? 'Describe the problem you want solved. We will reply with questions or a proposed approach and a quote.'
+            ? 'We will come back with questions, or with a solution and a quote.'
             : 'Tell us what you need and we will get back to you.'}
         </p>
       </Frame>

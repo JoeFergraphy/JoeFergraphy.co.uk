@@ -12,6 +12,8 @@ export interface Service {
   h1: string;
   // Short name used in navigation and cards
   name: string;
+  // The client's problem in one line, which this service solves
+  problem: string;
   summary: string;
   intro: string[];
   problems: { title: string; body: string }[];
@@ -36,7 +38,7 @@ export const services: Service[] = [
     slug: "custom-software-development",
     metaTitle: "Custom Software Development Company UK",
     metaDescription:
-      "Specialist custom software development for UK businesses. Bespoke systems designed, built and supported by a UK team that runs its own SaaS in production.",
+      "Specialist custom software development for UK businesses. Tell us the problem and we design, build and support the system that solves it.",
     keywords: [
       "custom software development UK",
       "bespoke software development",
@@ -47,10 +49,11 @@ export const services: Service[] = [
     eyebrow: "Custom software development",
     h1: "Bespoke software, built properly, for UK businesses.",
     name: "Custom software development",
+    problem: "No software fits the way you work",
     summary: "Bespoke systems shaped around how your business actually works.",
     intro: [
       "Off-the-shelf software is built for the average customer. When your processes are what make you different, forcing them into a generic product costs time every single day. Custom software removes that friction: it does exactly what your team needs, nothing it does not, and it grows with you.",
-      "Joefergraphy is a UK software company. We design, build and support bespoke software for businesses that have outgrown spreadsheets, stitched-together tools or legacy systems. We also develop and run our own in-house SaaS products, so we know what it takes to keep real software reliable once people depend on it.",
+      "Joefergraphy is a UK software company. We design, build and support bespoke software for businesses that have outgrown spreadsheets, stitched-together tools or legacy systems. You bring the problem, and we stay with the solution after launch so it keeps working once people depend on it.",
     ],
     problems: [
       {
@@ -113,7 +116,7 @@ export const services: Service[] = [
     slug: "saas-development",
     metaTitle: "SaaS Development Company UK",
     metaDescription:
-      "UK SaaS development company. We design and build subscription software products, from first version to launch, and run our own SaaS in production.",
+      "UK SaaS development company. We design and build subscription software products, from the first idea to launch and ongoing support.",
     keywords: [
       "SaaS development UK",
       "SaaS development company",
@@ -122,12 +125,13 @@ export const services: Service[] = [
       "SaaS developers UK",
     ],
     eyebrow: "SaaS development",
-    h1: "SaaS products, built by people who run one.",
+    h1: "SaaS products that work from the first customer.",
     name: "SaaS development",
+    problem: "You have a product idea but nobody to build it",
     summary: "Subscription products taken from idea to paying customers.",
     intro: [
       "Building a SaaS product is more than writing features. Accounts, permissions, billing, onboarding, email, reliability and support all have to work from the first paying customer. Getting those foundations right early is the difference between a product that scales and one that has to be rebuilt.",
-      "We develop and operate our own in-house SaaS products. That experience shapes how we build for clients: we design for multiple customers from day one, keep running costs sensible, and make the product easy to change as you learn what your market wants.",
+      "You know the market and the problem it has. We turn that into a product: we design for multiple customers from day one, keep running costs sensible, and make the product easy to change as you learn what your market wants.",
     ],
     problems: [
       {
@@ -172,8 +176,8 @@ export const services: Service[] = [
         a: "Yes. We help you decide what the first version must do to win paying customers, build that well, and leave everything else for later. A good MVP is small, not flimsy.",
       },
       {
-        q: "Do you have experience running SaaS in production?",
-        a: "Yes. We develop and run our own in-house SaaS products, so we deal with the same questions of reliability, billing and support that your product will face.",
+        q: "Do you look after the product once it is live?",
+        a: "Yes. We offer ongoing support, maintenance and improvement, covering the reliability, billing and support questions that come with paying customers.",
       },
       {
         q: "Can you take over an existing SaaS codebase?",
@@ -201,6 +205,7 @@ export const services: Service[] = [
     eyebrow: "Web application development",
     h1: "Web applications that feel fast and simply work.",
     name: "Web application development",
+    problem: "Your software is slow and people avoid using it",
     summary: "Secure, browser-based software for teams and customers.",
     intro: [
       "A web application runs in the browser on any device, with nothing to install and one version for everyone. For most business software it is the right choice: easy to roll out, easy to update and accessible wherever your team works.",
@@ -278,6 +283,7 @@ export const services: Service[] = [
     eyebrow: "Automation and integrations",
     h1: "Automate the work that should not need a person.",
     name: "Automation and integrations",
+    problem: "The same information gets typed into three systems",
     summary: "Connect your systems and remove repetitive manual work.",
     intro: [
       "Most businesses already pay for good software. The problem is the gaps between it: re-typing orders, exporting and importing spreadsheets, chasing information between systems. Those small tasks add up to hours every week and are where mistakes creep in.",
@@ -355,10 +361,11 @@ export const services: Service[] = [
     eyebrow: "AI integration",
     h1: "AI that does useful work, not demos.",
     name: "AI integration",
+    problem: "The answer is in your documents, but it takes hours to find",
     summary: "Practical AI features built into the software you rely on.",
     intro: [
       "Modern AI models are genuinely good at reading documents, drafting text, answering questions and pulling structure out of messy information. Used well, they remove hours of work. Used badly, they produce confident mistakes. The difference is in how they are built into your software.",
-      "We add AI where it earns its place: grounded in your own records, with clear limits, and checked by people where it matters. We use AI features in our own in-house SaaS products, so we build them with production experience behind us.",
+      "We add AI where it earns its place: grounded in your own records, with clear limits, and checked by people where it matters. Tell us which task takes too long, and we will tell you honestly whether AI is the solution.",
     ],
     problems: [
       {
@@ -421,7 +428,7 @@ export const services: Service[] = [
     slug: "property-software-development",
     metaTitle: "Property & PropTech Software Development UK",
     metaDescription:
-      "Specialist property software development in the UK. Bespoke PropTech for landlords, letting agents and estates, from a team that runs its own property SaaS.",
+      "Specialist property software development in the UK. Bespoke PropTech for landlords, letting agents and estates with problems off-the-shelf products do not solve.",
     keywords: [
       "property software development UK",
       "PropTech development UK",
@@ -432,10 +439,11 @@ export const services: Service[] = [
     eyebrow: "Property software development",
     h1: "Specialist property software for landlords, agents and estates.",
     name: "Property software development",
+    problem: "Certificates and tenancies are tracked in spreadsheets",
     summary: "Specialist PropTech for landlords, agents and estates.",
     intro: [
       "Property is full of dates, documents and obligations: gas safety, electrical and energy certificates, deposits, tenancies, notices and repairs. Generic software rarely handles the detail, and the cost of missing something is high.",
-      "We develop and run our own in-house property management SaaS, so we know this sector's requirements in depth. We use that experience to build bespoke property software for organisations whose needs go beyond an off-the-shelf product.",
+      "Tell us where the detail is slipping and we will build the solution. We make bespoke property software for organisations whose needs go beyond an off-the-shelf product.",
     ],
     problems: [
       {
@@ -481,7 +489,7 @@ export const services: Service[] = [
       },
       {
         q: "Do you understand UK property compliance?",
-        a: "Yes. Building our own property SaaS meant working through UK requirements around safety certificates, deposits, tenancies and notice periods in detail.",
+        a: "Yes. We know the UK requirements around safety certificates, deposits, tenancies and notice periods in detail.",
       },
       {
         q: "Can you build software for letting agents?",
@@ -502,7 +510,7 @@ export const serviceUrl = (slug: string) => `${SITE_URL}/services/${slug}/`;
 
 export const processSteps = [
   {
-    title: "Discovery",
+    title: "You tell us the problem",
     body: "We learn how your business works today, where time is lost and what success looks like.",
   },
   {

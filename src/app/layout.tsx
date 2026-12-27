@@ -7,11 +7,11 @@ const jetbrains = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrai
 
 export const metadata: Metadata = {
   title: {
-    default: 'Joefergraphy | Specialist Software Development Company UK',
+    default: 'Joefergraphy | Bespoke Software Solutions UK',
     template: '%s | Joefergraphy',
   },
-  description: 'Joefergraphy is a UK software company offering specialist software development: custom software, SaaS products, web applications and AI integration. Makers of TenantTool and PerformHub.',
-  keywords: ['software development company UK', 'specialist software development', 'custom software development UK', 'bespoke software UK', 'SaaS development UK', 'Joefergraphy', 'TenantTool', 'PerformHub'],
+  description: 'You provide the problem, we provide the solution. Joefergraphy is a UK company that designs, builds and supports bespoke software for businesses.',
+  keywords: ['software development company UK', 'specialist software development', 'custom software development UK', 'bespoke software UK', 'SaaS development UK', 'bespoke software solutions', 'Joefergraphy'],
   authors: [{ name: 'Joefergraphy Limited' }],
   creator: 'Joefergraphy Limited',
   publisher: 'Joefergraphy Limited',
@@ -54,13 +54,13 @@ export const metadata: Metadata = {
     locale: 'en_GB',
     url: 'https://joefergraphy.co.uk',
     siteName: 'Joefergraphy Limited',
-    title: 'UK Software Development',
-    description: 'Joefergraphy is a UK software company offering specialist software development: custom software, SaaS products, web applications and AI integration. Makers of TenantTool and PerformHub.',
+    title: 'Bespoke software solutions',
+    description: 'You provide the problem, we provide the solution. Joefergraphy is a UK company that designs, builds and supports bespoke software for businesses.',
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'UK Software Development',
-    description: 'Joefergraphy is a UK software company offering specialist software development: custom software, SaaS products, web applications and AI integration. Makers of TenantTool and PerformHub.',
+    title: 'Bespoke software solutions',
+    description: 'You provide the problem, we provide the solution. Joefergraphy is a UK company that designs, builds and supports bespoke software for businesses.',
   },
   verification: {
     google: 'IxeybyQjZ_GYb1Fcps4U7lTLggTOcQWQKH-6INdVKGk', // Replace with your actual verification token when available
@@ -88,7 +88,7 @@ export default function RootLayout({
               "name": "Joefergraphy Limited",
               "url": "https://joefergraphy.co.uk",
               "logo": "https://joefergraphy.co.uk/favicon/JF-512x512.png",
-              "description": "UK software company offering specialist software development and in-house SaaS products",
+              "description": "UK company that designs, builds and supports bespoke software solutions for businesses",
               "areaServed": "GB",
               "knowsAbout": ["Custom software development", "SaaS development", "Web application development", "Business process automation", "AI integration", "Property software"],
               "sameAs": [

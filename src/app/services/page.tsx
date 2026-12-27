@@ -4,9 +4,9 @@ import { FilmHero, FilmSection, FilmStrip } from "@/components/FilmStrip";
 import { ServiceList, Steps } from "@/components/ServiceParts";
 import { JsonLd, type } from "@/components/SiteChrome";
 
-const title = "Specialist Software Development Services UK";
+const title = "Bespoke Software Solutions UK";
 const description =
-  "Specialist software development in the UK: custom software, SaaS products, web applications, automation, AI integration and property software.";
+  "You provide the problem, we provide the solution. Bespoke software, SaaS products, web applications, automation, AI integration and property software.";
 
 export const metadata: Metadata = {
   title,
@@ -58,21 +58,20 @@ export default function ServicesPage() {
     <FilmStrip>
       <JsonLd data={structuredData} />
 
-      <FilmHero title="Specialist software development in the UK" />
+      <FilmHero title="You provide the problem. We provide the solution." />
 
       <FilmSection title="What we do" still="servers">
         <p>
-          Joefergraphy designs and builds professional, useful software for UK businesses. From bespoke internal
-          systems to complete SaaS products, we focus on software that removes real work and keeps running reliably
-          long after launch.
+          We make bespoke software solutions for UK businesses. You tell us what is slow, broken or missing. We work
+          out the solution, build it and keep it running.
         </p>
         <p>
-          We also develop and run our own in-house SaaS products, so every client project benefits from first-hand
-          experience of operating software in production.
+          You do not need a specification or the technical words. A plain description of the problem is enough to
+          start.
         </p>
       </FilmSection>
 
-      <FilmSection title="Our services" still="tower">
+      <FilmSection title="Your problem, our solution" still="tower">
         <ServiceList items={services} />
       </FilmSection>
 
@@ -80,9 +79,9 @@ export default function ServicesPage() {
         <Steps />
       </FilmSection>
 
-      <FilmSection title="Need something built?" still="road">
-        <p>Tell us the problem and we will scope the solution.</p>
-        <a href="/contact/?enquiry=custom" className={`mt-4 ${type.button}`}>Request custom software</a>
+      <FilmSection title="Got a problem to solve?" still="road">
+        <p>Describe it in your own words. We will come back with questions, or with a solution and a quote.</p>
+        <a href="/contact/?enquiry=custom" className={`mt-4 ${type.button}`}>Tell us the problem</a>
       </FilmSection>
     </FilmStrip>
   );

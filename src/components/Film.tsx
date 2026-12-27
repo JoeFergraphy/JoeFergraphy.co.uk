@@ -9,6 +9,8 @@ type Props = {
   /** Load straight away rather than when it scrolls near */
   first?: boolean;
   className?: string;
+  /** Told the film's position in seconds as each frame shows */
+  onTime?: (seconds: number) => void;
 };
 
 const PORTRAIT = "(max-aspect-ratio: 4/5)";
@@ -17,7 +19,7 @@ const PORTRAIT = "(max-aspect-ratio: 4/5)";
  * Silent, looping background footage. It only loads and plays near the screen,
  * and stays a still picture for anyone who has asked for less motion.
  */
-export default function Film({ name, tall = false, first = false, className = "" }: Props) {
+export default function Film({ name, tall = false, first = false, className = "", onTime }: Props) {
   const ref = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -54,6 +56,23 @@ export default function Film({ name, tall = false, first = false, className = ""
       portrait.removeEventListener("change", update);
     };
   }, [name, tall]);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video || !onTime) return;
+    if (!("requestVideoFrameCallback" in video)) {
+      const plain = video as HTMLVideoElement;
+      const report = () => onTime(plain.currentTime);
+      plain.addEventListener("timeupdate", report);
+      return () => plain.removeEventListener("timeupdate", report);
+    }
+    const report = (_: number, frame: VideoFrameCallbackMetadata) => {
+      onTime(frame.mediaTime);
+      id = video.requestVideoFrameCallback(report);
+    };
+    let id = video.requestVideoFrameCallback(report);
+    return () => video.cancelVideoFrameCallback(id);
+  }, [onTime]);
 
   const fill = `absolute inset-0 h-full w-full object-cover ${className}`;
   return (

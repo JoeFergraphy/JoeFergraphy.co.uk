@@ -100,14 +100,14 @@ export default async function ServicePage({ params }: Props) {
         {service.intro.map((p) => (
           <p key={p.slice(0, 24)}>{p}</p>
         ))}
-        <a href="/contact/?enquiry=custom" className={`mt-4 ${type.button}`}>Discuss your project</a>
+        <a href="/contact/?enquiry=custom" className={`mt-4 ${type.button}`}>Tell us the problem</a>
       </FilmSection>
 
-      <FilmSection title="Problems we solve" still="cables">
+      <FilmSection title="The problem" still="cables">
         <Items items={service.problems} />
       </FilmSection>
 
-      <FilmSection title="What we build" still="tower">
+      <FilmSection title="The solution" still="tower">
         <Items items={service.builds} />
       </FilmSection>
 
@@ -115,7 +115,7 @@ export default async function ServicePage({ params }: Props) {
         <Steps />
       </FilmSection>
 
-      <FilmSection title="Built by a team that ships its own software" still="tube">
+      <FilmSection title="Why work with us" still="tube">
         <Items items={reasons} />
         <p className="pt-4">
           <span className="font-medium text-white">Technology we use:</span> {service.stack.join(", ")}
@@ -136,13 +136,13 @@ export default async function ServicePage({ params }: Props) {
         </div>
       </FilmSection>
 
-      <FilmSection title="Related services" still="glass">
+      <FilmSection title="Other problems we solve" still="glass">
         <ServiceList items={related} />
       </FilmSection>
 
-      <FilmSection title="Tell us what you need built" still="road">
-        <p>Describe the problem and we will come back with questions or a proposed approach and a quote.</p>
-        <a href="/contact/?enquiry=custom" className={`mt-4 ${type.button}`}>Request custom software</a>
+      <FilmSection title="Got a problem to solve?" still="road">
+        <p>Describe it in your own words. We will come back with questions, or with a solution and a quote.</p>
+        <a href="/contact/?enquiry=custom" className={`mt-4 ${type.button}`}>Tell us the problem</a>
       </FilmSection>
     </FilmStrip>
   );
@@ -150,8 +150,8 @@ export default async function ServicePage({ params }: Props) {
 
 const reasons = [
   {
-    title: "We run a SaaS in production",
-    body: "We develop and operate our own in-house SaaS products, so we design for the realities of live software: reliability, security and support.",
+    title: "Quoted before we start",
+    body: "You get a clear written scope and a quote before any work begins, so you know what the solution is and what it costs.",
   },
   {
     title: "UK based",

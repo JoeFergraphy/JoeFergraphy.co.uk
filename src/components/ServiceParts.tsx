@@ -22,8 +22,11 @@ export function ServiceList({ items }: { items: Service[] }) {
       {items.map((s) => (
         <li key={s.slug}>
           <a href={`/services/${s.slug}/`} className="group block py-4">
-            <h3 className={`${type.item} underline-offset-4 group-hover:underline`}>{s.name}</h3>
-            <p className="mt-1">{s.summary}</p>
+            <h3 className={type.item}>{s.problem}</h3>
+            <p className="mt-1">
+              <span className="font-medium text-white underline decoration-white/40 underline-offset-4 group-hover:decoration-white">{s.name}</span>
+              <span className="block">{s.summary}</span>
+            </p>
           </a>
         </li>
       ))}
