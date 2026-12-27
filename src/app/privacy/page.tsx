@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { SHARE_IMAGE, SITE_URL } from "@/content/services";
-import { PageShell, Row, type } from "@/components/SiteChrome";
+import { FilmHero, FilmSection, FilmStrip } from "@/components/FilmStrip";
+import { type } from "@/components/SiteChrome";
 
 const title = "Privacy Policy";
 const description = "How Joefergraphy Limited collects, uses and protects personal data when you use joefergraphy.co.uk.";
@@ -24,9 +25,10 @@ export const metadata: Metadata = {
 
 const link = type.link;
 
-const sections: { heading: string; body: React.ReactNode }[] = [
+const sections: { heading: string; still: string; body: React.ReactNode }[] = [
   {
     heading: "Who we are",
+    still: "windows",
     body: (
       <>
         <p>
@@ -44,6 +46,7 @@ const sections: { heading: string; body: React.ReactNode }[] = [
   },
   {
     heading: "What we collect",
+    still: "cables",
     body: (
       <>
         <p><strong className="font-medium text-white">When you contact us.</strong> If you use the contact form or email us, we receive your name, email address, subject, message and the type of enquiry you chose.</p>
@@ -61,6 +64,7 @@ const sections: { heading: string; body: React.ReactNode }[] = [
   },
   {
     heading: "How we use it and why",
+    still: "servers",
     body: (
       <>
         <p>We use contact details only to reply to your enquiry and, if you become a client, to provide the work you have asked for. The lawful basis is our legitimate interest in responding to enquiries, or taking steps at your request before entering into a contract.</p>
@@ -70,6 +74,7 @@ const sections: { heading: string; body: React.ReactNode }[] = [
   },
   {
     heading: "Who we share it with",
+    still: "tube",
     body: (
       <>
         <p>We share data only with the service providers that help us run the site:</p>
@@ -89,6 +94,7 @@ const sections: { heading: string; body: React.ReactNode }[] = [
   },
   {
     heading: "How long we keep it",
+    still: "disk",
     body: (
       <p>
         We keep enquiry emails for as long as needed to deal with your enquiry, and for up to two years afterwards in
@@ -99,6 +105,7 @@ const sections: { heading: string; body: React.ReactNode }[] = [
   },
   {
     heading: "Your rights",
+    still: "road",
     body: (
       <>
         <p>Under UK data protection law you have the right to:</p>
@@ -123,23 +130,21 @@ const sections: { heading: string; body: React.ReactNode }[] = [
   },
   {
     heading: "Changes to this policy",
+    still: "glass",
     body: <p>We may update this policy from time to time. The date at the top shows when it was last changed.</p>,
   },
 ];
 
 export default function PrivacyPage() {
   return (
-    <PageShell>
-      <div className="pb-16 pt-16 sm:pb-24 sm:pt-28">
-        <h1 className={type.title}>Privacy policy</h1>
-        <p className="mt-6 text-[15px] text-white/60">Last updated {LAST_UPDATED}</p>
-      </div>
+    <FilmStrip>
+      <FilmHero title="Privacy policy">
+        <p className="mt-4 text-[13px] font-medium">Last updated {LAST_UPDATED}</p>
+      </FilmHero>
 
       {sections.map((s) => (
-        <Row key={s.heading} title={s.heading}>
-          <div className={`max-w-[68ch] space-y-4 ${type.body}`}>{s.body}</div>
-        </Row>
+        <FilmSection key={s.heading} title={s.heading} still={s.still}>{s.body}</FilmSection>
       ))}
-    </PageShell>
+    </FilmStrip>
   );
 }

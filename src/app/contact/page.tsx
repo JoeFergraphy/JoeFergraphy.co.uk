@@ -1,7 +1,10 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { PageShell, type } from '@/components/SiteChrome';
+import Link from 'next/link';
+import Film from '@/components/Film';
+import { FilmStrip, Frame, Still } from '@/components/FilmStrip';
+import { type } from '@/components/SiteChrome';
 
 const ENQUIRY_TYPES = [
   { id: 'custom', label: 'Custom software', placeholder: 'What would you like built, who is it for, and is there a deadline or budget in mind?' },
@@ -89,29 +92,40 @@ export default function ContactForm() {
   };
 
   const inputClass =
-    'mt-1 w-full border-0 border-b border-white/40 bg-transparent px-0 py-3 text-[17px] text-white placeholder:text-white/50 focus:border-white focus:outline-none focus:ring-0';
-  const labelClass = 'block text-[15px] text-white/70';
+    'mt-1 w-full border-0 border-b border-white/60 bg-transparent px-0 py-3 text-[17px] text-white placeholder:text-white/65 focus:border-white focus:outline-none focus:ring-0';
+  const labelClass = 'block text-[15px] text-white/85';
 
   return (
-    <PageShell>
-      <div className="grid gap-12 pb-12 pt-16 sm:pt-28 lg:grid-cols-12 lg:gap-6">
-        <div className="lg:col-span-5">
-          <h1 className={type.title}>{enquiry === 'custom' ? 'Request custom software' : 'Get in touch'}</h1>
-          <p className={`mt-8 max-w-[40ch] ${type.lead}`}>
-            {enquiry === 'custom'
-              ? 'Describe the problem you want solved. We will reply with questions or a proposed approach and a quote.'
-              : 'Tell us what you need and we will get back to you.'}
-          </p>
-          <p className={`mt-6 ${type.body}`}>
+    <FilmStrip>
+      <Frame
+        className="flex h-[54svh] min-h-[380px] flex-col items-center justify-center px-8 text-center"
+        backdrop={<Film name="london" tall first className="brightness-[0.42]" />}
+      >
+        <Link href="/" className="absolute inset-x-0 top-6 mx-auto flex min-h-11 w-fit items-center text-[13px] font-medium uppercase tracking-[-0.02em] underline-offset-4 hover:underline">
+          Joefergraphy Limited
+        </Link>
+        <h1 className="film-title">{enquiry === 'custom' ? 'Request custom software' : 'Get in touch'}</h1>
+        <p className="mt-4 max-w-[46ch] text-balance text-[16px] leading-[1.5]">
+          {enquiry === 'custom'
+            ? 'Describe the problem you want solved. We will reply with questions or a proposed approach and a quote.'
+            : 'Tell us what you need and we will get back to you.'}
+        </p>
+      </Frame>
+
+      <Frame backdrop={<Still name="code" />} className="px-8 py-16 sm:px-16 sm:py-24 lg:px-24">
+        <div className="mx-auto grid max-w-6xl gap-12 lg:grid-cols-12 lg:gap-6">
+        <div className="lg:col-span-4">
+          <h2 className="film-title">Send a message</h2>
+          <p className="mt-5 max-w-[36ch] text-[16px] leading-[1.6] text-white/90">
             We reply within one working day. You can also email{' '}
             <a href="mailto:contact@joefergraphy.co.uk" className={type.link}>contact@joefergraphy.co.uk</a>.
           </p>
         </div>
 
-        <div className="lg:col-span-6 lg:col-start-7">
+        <div className="lg:col-span-7 lg:col-start-6">
           {submitStatus === 'success' ? (
             <div role="status">
-              <h2 className={type.heading}>Message sent</h2>
+              <h3 className={type.heading}>Message sent</h3>
               <p className={`mt-3 ${type.body}`}>We&apos;ll be in touch shortly.</p>
               <button type="button" onClick={() => setSubmitStatus(null)} className={`mt-8 cursor-pointer ${type.button}`}>
                 Send another message
@@ -129,7 +143,7 @@ export default function ContactForm() {
                       aria-pressed={enquiry === t.id}
                       onClick={() => setEnquiry(t.id)}
                       className={`min-h-11 cursor-pointer border px-4 text-[15px] ${
-                        enquiry === t.id ? 'border-white bg-white text-black' : 'border-white/40 text-white hover:border-white'
+                        enquiry === t.id ? 'border-white bg-white text-black' : 'border-white/60 text-white hover:border-white'
                       }`}
                     >
                       {t.label}
@@ -178,14 +192,15 @@ export default function ContactForm() {
                 <button type="submit" disabled={isSubmitting} className={`cursor-pointer disabled:opacity-50 ${type.button}`}>
                   {isSubmitting ? 'Sending...' : 'Send message'}
                 </button>
-                <p className="text-[14px] text-white/60">
+                <p className="text-[14px] text-white/85">
                   We use your details only to reply. See our <a href="/privacy/" className={type.link}>privacy policy</a>.
                 </p>
               </div>
             </form>
           )}
         </div>
-      </div>
-    </PageShell>
+        </div>
+      </Frame>
+    </FilmStrip>
   );
 }
