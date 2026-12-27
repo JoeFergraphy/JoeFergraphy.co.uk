@@ -1,84 +1,73 @@
-import { services } from "@/content/services";
+import Link from "next/link";
 
-// Header and footer for the content pages. Server-rendered so every link is crawlable.
+// Header and footer for the inner pages, in the same format as the homepage.
+// Server-rendered so every link is crawlable.
 
-export function SiteHeader() {
+const pageLinks = [
+  { name: "TenantTool", href: "https://tenanttool.co.uk/" },
+  { name: "PerformHub", href: "https://performhub.co.uk/" },
+  { name: "Services", href: "/services/" },
+  { name: "Contact", href: "/contact/" },
+  { name: "Privacy", href: "/privacy/" },
+];
+
+const barLink = "inline-flex min-h-11 items-center underline-offset-4 hover:underline focus-visible:underline";
+
+// Shared type styles, so every inner page reads as one site
+export const type = {
+  title: "text-[clamp(38px,7vw,96px)] font-medium! leading-[0.95] tracking-[-0.045em]! text-balance",
+  heading: "text-[clamp(24px,2.6vw,36px)] font-medium! leading-[1.05] tracking-[-0.03em]!",
+  item: "text-[18px] font-medium! leading-snug tracking-[-0.015em]!",
+  lead: "text-[clamp(18px,1.6vw,22px)] leading-[1.45] text-white/80",
+  body: "text-[16px] leading-[1.6] text-white/70",
+  link: "text-white underline decoration-white/40 underline-offset-4 hover:decoration-white",
+  button: "inline-flex min-h-12 items-center bg-white px-6 text-[15px] font-medium text-black hover:bg-white/85",
+};
+
+export function PageShell({ children }: { children: React.ReactNode }) {
   return (
-    <header className="relative z-40 flex items-center justify-between px-4 py-5 font-mono text-[10px] uppercase tracking-[0.2em] text-foreground/60 sm:px-8">
-      <a href="/" className="transition-colors hover:text-foreground">Joefergraphy Ltd</a>
-      <nav aria-label="Main" className="flex items-center gap-6">
-        <a href="/services/" className="transition-colors hover:text-foreground">Services</a>
-        <a href="/contact/" className="transition-colors hover:text-foreground">Contact</a>
-      </nav>
-    </header>
+    <div className="relative z-10 flex min-h-screen flex-col bg-black font-[Helvetica_Neue,Helvetica,Arial,sans-serif] text-white">
+      <header className="px-4 pt-3 sm:px-6">
+        <Link href="/" className="inline-flex min-h-11 items-center text-[17px] font-medium uppercase tracking-[-0.03em]">
+          Joefergraphy Limited
+        </Link>
+      </header>
+      <main className="flex-1 px-4 sm:px-6">{children}</main>
+      <SiteFooter />
+    </div>
   );
 }
 
-export function SiteFooter() {
+// A full-width row: heading on the left, content on the right
+export function Row({ title, id, children }: { title: string; id?: string; children: React.ReactNode }) {
   return (
-    <footer className="relative z-10 border-t border-foreground/10 px-4 pb-8 pt-12 sm:px-8">
-      <div className="mx-auto grid max-w-5xl gap-10 sm:grid-cols-2 lg:grid-cols-4">
-        <div>
-          <p className="font-display text-lg font-medium">Joefergraphy Limited</p>
-          <p className="mt-2 max-w-xs text-sm leading-relaxed text-foreground/55">
-            UK software company. Specialist software development and in-house SaaS products.
-          </p>
-        </div>
-        <nav aria-label="Services">
-          <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-foreground/40">Services</p>
-          <ul className="mt-3 space-y-2 text-sm">
-            {services.map((s) => (
-              <li key={s.slug}>
-                <a href={`/services/${s.slug}/`} className="text-foreground/65 transition-colors hover:text-foreground">
-                  {s.name}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </nav>
-        <nav aria-label="Products">
-          <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-foreground/40">Products</p>
-          <ul className="mt-3 space-y-2 text-sm">
-            <li>
-              <a href="https://tenanttool.co.uk/" className="text-foreground/65 transition-colors hover:text-foreground">TenantTool</a>
-            </li>
-            <li>
-              <a href="https://performhub.co.uk/" className="text-foreground/65 transition-colors hover:text-foreground">PerformHub</a>
-            </li>
-          </ul>
-        </nav>
-        <div>
-          <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-foreground/40">Company</p>
-          <ul className="mt-3 space-y-2 text-sm">
-            <li>
-              <a href="/contact/?enquiry=custom" className="text-foreground/65 transition-colors hover:text-foreground">Request custom software</a>
-            </li>
-            <li>
-              <a href="mailto:contact@joefergraphy.co.uk" className="text-foreground/65 transition-colors hover:text-foreground">
-                contact@joefergraphy.co.uk
-              </a>
-            </li>
-          </ul>
-        </div>
-      </div>
-      <div className="mx-auto mt-12 flex max-w-5xl items-center justify-between gap-4 font-mono text-[10px] uppercase tracking-[0.2em] text-foreground/35">
+    <section aria-labelledby={id} className="grid gap-6 border-t border-white/20 py-12 sm:py-16 lg:grid-cols-12">
+      <h2 id={id} className={`${type.heading} lg:col-span-4`}>{title}</h2>
+      <div className="lg:col-span-7 lg:col-start-6">{children}</div>
+    </section>
+  );
+}
+
+function SiteFooter() {
+  return (
+    <footer className="mt-12 px-4 pb-[env(safe-area-inset-bottom)] text-[12px] font-medium sm:px-6 sm:text-[13px]">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 text-white/60">
         <p>&copy; {new Date().getFullYear()} Joefergraphy Limited</p>
-        <a href="/privacy/" className="transition-colors hover:text-foreground">Privacy</a>
+        <a href="mailto:contact@joefergraphy.co.uk" className={barLink}>contact@joefergraphy.co.uk</a>
       </div>
+      <nav aria-label="Main">
+        <ul className="flex justify-between gap-x-3">
+          {pageLinks.map((link) => (
+            <li key={link.name}>
+              <a href={link.href} className={barLink}>{link.name}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </footer>
   );
 }
 
 export function JsonLd({ data }: { data: object }) {
   return <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }} />;
-}
-
-// Faint grid and glow behind content pages, in place of the homepage's 3D scene
-export function PageBackdrop() {
-  return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_40%_at_50%_0%,rgba(120,150,255,0.12),transparent_70%)]" />
-      <div className="absolute inset-0 bg-[linear-gradient(rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.035)_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_70%)]" />
-    </div>
-  );
 }

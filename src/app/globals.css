@@ -34,6 +34,12 @@ body {
   overflow-x: hidden;
 }
 
+/* The homepage is a single screen, so it never scrolls */
+body:has(> .one-screen) {
+  min-height: 0;
+  overflow: hidden;
+}
+
 ::selection {
   background: var(--foreground);
   color: #000;

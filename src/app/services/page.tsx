@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { processSteps, serviceUrl, services, SHARE_IMAGE, SITE_URL } from "@/content/services";
-import { JsonLd, PageBackdrop, SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import { JsonLd, PageShell, Row, type } from "@/components/SiteChrome";
 
 const title = "Specialist Software Development Services UK";
 const description =
@@ -29,8 +29,6 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: `${title} | Joefergraphy`, description, images: [SHARE_IMAGE.url] },
 };
 
-const label = "font-mono text-[10px] uppercase tracking-[0.3em] text-foreground/45";
-
 export default function ServicesPage() {
   const structuredData = [
     {
@@ -55,75 +53,53 @@ export default function ServicesPage() {
   ];
 
   return (
-    <div className="relative min-h-screen bg-background text-foreground">
+    <PageShell>
       <JsonLd data={structuredData} />
-      <PageBackdrop />
-      <SiteHeader />
 
-      <main className="relative z-10 mx-auto max-w-5xl px-4 sm:px-8">
-        <section className="pb-16 pt-12 sm:pt-20">
-          <p className={label}>Services</p>
-          <h1 className="mt-4 max-w-3xl font-display text-4xl font-medium leading-[1.02] sm:text-6xl">
-            Specialist software development in the UK.
-          </h1>
-          <div className="mt-8 max-w-2xl space-y-4 text-base leading-relaxed text-foreground/70 sm:text-lg">
-            <p>
-              Joefergraphy designs and builds professional, useful software for UK businesses. From bespoke internal
-              systems to complete SaaS products, we focus on software that removes real work and keeps running reliably
-              long after launch.
-            </p>
-            <p>
-              We also develop and run our own in-house SaaS products, so every client project benefits from first-hand
-              experience of operating software in production.
-            </p>
-          </div>
-        </section>
-
-        <section aria-labelledby="all-services" className="border-t border-foreground/10 py-16">
-          <h2 id="all-services" className={label}>What we do</h2>
-          <div className="mt-8 grid gap-px border border-foreground/10 bg-foreground/10 sm:grid-cols-2 lg:grid-cols-3">
-            {services.map((s, i) => (
-              <a key={s.slug} href={`/services/${s.slug}/`} className="group flex flex-col bg-background p-6 transition-colors hover:bg-foreground/[0.03]">
-                <span className="font-mono text-[11px] text-foreground/35">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="mt-4 text-lg font-medium">{s.name}</h3>
-                <p className="mt-2 flex-1 text-sm leading-relaxed text-foreground/60">{s.summary}</p>
-                <span className="mt-6 font-mono text-[10px] uppercase tracking-[0.2em] text-foreground/45 group-hover:text-foreground">
-                  Learn more &rarr;
-                </span>
-              </a>
-            ))}
-          </div>
-        </section>
-
-        <section aria-labelledby="process" className="border-t border-foreground/10 py-16">
-          <p className={label}>Process</p>
-          <h2 id="process" className="mt-3 font-display text-2xl font-medium sm:text-3xl">How every project runs</h2>
-          <ol className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {processSteps.map((step, i) => (
-              <li key={step.title} className="border-t border-foreground/20 pt-5">
-                <span className="font-mono text-[11px] text-foreground/35">{String(i + 1).padStart(2, "0")}</span>
-                <h3 className="mt-2 text-base font-medium">{step.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-foreground/60">{step.body}</p>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section className="border-t border-foreground/10 py-24 text-center">
-          <h2 className="mx-auto max-w-2xl font-display text-3xl font-medium leading-[1.05] sm:text-5xl">Need something built?</h2>
-          <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-foreground/60">
-            Tell us the problem and we will scope the solution.
+      <div className="pb-16 pt-16 sm:pb-24 sm:pt-28">
+        <h1 className={`max-w-[14ch] ${type.title}`}>Specialist software development in the UK.</h1>
+        <div className={`mt-10 max-w-[60ch] space-y-4 ${type.lead}`}>
+          <p>
+            Joefergraphy designs and builds professional, useful software for UK businesses. From bespoke internal
+            systems to complete SaaS products, we focus on software that removes real work and keeps running reliably
+            long after launch.
           </p>
-          <a
-            href="/contact/?enquiry=custom"
-            className="mt-8 inline-flex items-center gap-3 bg-foreground px-5 py-3 font-mono text-[11px] uppercase tracking-[0.2em] text-black transition-colors hover:bg-white/80"
-          >
-            Request custom software &rarr;
-          </a>
-        </section>
-      </main>
+          <p>
+            We also develop and run our own in-house SaaS products, so every client project benefits from first-hand
+            experience of operating software in production.
+          </p>
+        </div>
+      </div>
 
-      <SiteFooter />
-    </div>
+      <section aria-labelledby="all-services" className="pb-12">
+        <h2 id="all-services" className="sr-only">What we do</h2>
+        <ul>
+          {services.map((s) => (
+            <li key={s.slug} className="border-t border-white/20">
+              <a href={`/services/${s.slug}/`} className="group grid gap-2 py-7 lg:grid-cols-12 lg:items-baseline lg:gap-6">
+                <h3 className={`${type.heading} underline-offset-[6px] group-hover:underline group-hover:decoration-2 lg:col-span-5`}>{s.name}</h3>
+                <p className={`${type.body} lg:col-span-7 lg:col-start-6`}>{s.summary}</p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <Row title="How every project runs" id="process">
+        <ol className="space-y-8">
+          {processSteps.map((step) => (
+            <li key={step.title}>
+              <h3 className={type.item}>{step.title}</h3>
+              <p className={`mt-1 max-w-[60ch] ${type.body}`}>{step.body}</p>
+            </li>
+          ))}
+        </ol>
+      </Row>
+
+      <Row title="Need something built?">
+        <p className={type.lead}>Tell us the problem and we will scope the solution.</p>
+        <a href="/contact/?enquiry=custom" className={`mt-8 ${type.button}`}>Request custom software</a>
+      </Row>
+    </PageShell>
   );
 }

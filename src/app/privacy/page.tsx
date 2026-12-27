@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { SHARE_IMAGE, SITE_URL } from "@/content/services";
-import { PageBackdrop, SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import { PageShell, Row, type } from "@/components/SiteChrome";
 
 const title = "Privacy Policy";
 const description = "How Joefergraphy Limited collects, uses and protects personal data when you use joefergraphy.co.uk.";
@@ -22,8 +22,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: `${title} | Joefergraphy`, description, images: [SHARE_IMAGE.url] },
 };
 
-const label = "font-mono text-[10px] uppercase tracking-[0.3em] text-foreground/45";
-const link = "text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:decoration-foreground";
+const link = type.link;
 
 const sections: { heading: string; body: React.ReactNode }[] = [
   {
@@ -47,13 +46,13 @@ const sections: { heading: string; body: React.ReactNode }[] = [
     heading: "What we collect",
     body: (
       <>
-        <p><strong className="font-medium text-foreground">When you contact us.</strong> If you use the contact form or email us, we receive your name, email address, subject, message and the type of enquiry you chose.</p>
+        <p><strong className="font-medium text-white">When you contact us.</strong> If you use the contact form or email us, we receive your name, email address, subject, message and the type of enquiry you chose.</p>
         <p>
-          <strong className="font-medium text-foreground">When you browse the site.</strong> We do not use analytics,
+          <strong className="font-medium text-white">When you browse the site.</strong> We do not use analytics,
           tracking or cookies. We do not record which pages you visit or what you click.
         </p>
         <p>
-          <strong className="font-medium text-foreground">Hosting.</strong> Our hosting provider may keep standard
+          <strong className="font-medium text-white">Hosting.</strong> Our hosting provider may keep standard
           server logs, including IP addresses, for security and to keep the site running.
         </p>
         <p>We do not sell personal data.</p>
@@ -130,27 +129,17 @@ const sections: { heading: string; body: React.ReactNode }[] = [
 
 export default function PrivacyPage() {
   return (
-    <div className="relative min-h-screen bg-background text-foreground">
-      <PageBackdrop />
-      <SiteHeader />
+    <PageShell>
+      <div className="pb-16 pt-16 sm:pb-24 sm:pt-28">
+        <h1 className={type.title}>Privacy policy</h1>
+        <p className="mt-6 text-[15px] text-white/60">Last updated {LAST_UPDATED}</p>
+      </div>
 
-      <main className="relative z-10 mx-auto max-w-3xl px-4 sm:px-8">
-        <section className="pb-12 pt-12 sm:pt-20">
-          <p className={label}>Legal</p>
-          <h1 className="mt-4 font-display text-4xl font-medium leading-[1.02] sm:text-6xl">Privacy policy</h1>
-          <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.2em] text-foreground/45">Last updated {LAST_UPDATED}</p>
-        </section>
-
-        {sections.map((s, i) => (
-          <section key={s.heading} className="border-t border-foreground/10 py-10">
-            <span className="font-mono text-[11px] text-foreground/35">{String(i + 1).padStart(2, "0")}</span>
-            <h2 className="mt-2 font-display text-xl font-medium sm:text-2xl">{s.heading}</h2>
-            <div className="mt-4 space-y-4 text-sm leading-relaxed text-foreground/70 sm:text-base">{s.body}</div>
-          </section>
-        ))}
-      </main>
-
-      <SiteFooter />
-    </div>
+      {sections.map((s) => (
+        <Row key={s.heading} title={s.heading}>
+          <div className={`max-w-[68ch] space-y-4 ${type.body}`}>{s.body}</div>
+        </Row>
+      ))}
+    </PageShell>
   );
 }

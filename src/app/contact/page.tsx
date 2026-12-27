@@ -1,9 +1,7 @@
 "use client";
 
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
-import { FiArrowRight, FiCheck, FiX } from 'react-icons/fi';
-import Scramble from '@/components/Scramble';
+import { PageShell, type } from '@/components/SiteChrome';
 
 const ENQUIRY_TYPES = [
   { id: 'custom', label: 'Custom software', placeholder: 'What would you like built, who is it for, and is there a deadline or budget in mind?' },
@@ -89,227 +87,105 @@ export default function ContactForm() {
       setIsSubmitting(false);
     }
   };
-  
-  // Animation variants for staggered animations
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.15,
-        delayChildren: 0.3
-      }
-    }
-  };
-  
-  const itemVariants = {
-    hidden: { y: 20, opacity: 0 },
-    visible: { 
-      y: 0, 
-      opacity: 1,
-      transition: { 
-        type: "spring",
-        stiffness: 50
-      }
-    }
-  };
-  
+
   const inputClass =
-    "w-full border-0 border-b border-foreground/20 bg-transparent px-0 py-3 text-foreground placeholder:text-foreground/25 transition-colors focus:border-foreground/70 focus:outline-none focus:ring-0";
-  const labelClass = "block font-mono text-[10px] uppercase tracking-[0.3em] text-foreground/50";
+    'mt-1 w-full border-0 border-b border-white/40 bg-transparent px-0 py-3 text-[17px] text-white placeholder:text-white/50 focus:border-white focus:outline-none focus:ring-0';
+  const labelClass = 'block text-[15px] text-white/70';
 
   return (
-    <div className="relative min-h-screen w-full bg-background text-foreground flex flex-col">
-      <header className="flex items-center justify-between px-4 py-4 font-mono text-[10px] uppercase tracking-[0.2em] text-foreground/60 sm:px-8 sm:text-[11px]">
-        <a href="/" className="hover:text-foreground transition-colors">&larr; Joefergraphy Ltd</a>
-      </header>
-
-      <div className="flex-1 flex items-center justify-center p-4 md:p-8">
-        <motion.div 
-          className="w-full max-w-lg border border-foreground/15 bg-black/60 backdrop-blur-md"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.7 }}
-        >
-          <div className="flex items-center justify-between border-b border-foreground/15 px-5 py-3 font-mono text-[10px] uppercase tracking-[0.25em] text-foreground/50 sm:px-8">
-            <span>Contact</span>
-            <span>Reply within one working day</span>
-          </div>
-
-          <div className="px-5 py-8 sm:px-8 sm:py-10">
-          <motion.h1 
-            className="font-display text-3xl md:text-4xl font-medium mb-3"
-            initial={{ opacity: 0, y: -20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-          >
-            <Scramble text={enquiry === 'custom' ? 'Request custom software' : 'Get in touch'} delay={200} />
-          </motion.h1>
-          
-          <motion.p 
-            className="text-foreground/60 mb-10 text-sm leading-relaxed"
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.2 }}
-          >
+    <PageShell>
+      <div className="grid gap-12 pb-12 pt-16 sm:pt-28 lg:grid-cols-12 lg:gap-6">
+        <div className="lg:col-span-5">
+          <h1 className={type.title}>{enquiry === 'custom' ? 'Request custom software' : 'Get in touch'}</h1>
+          <p className={`mt-8 max-w-[40ch] ${type.lead}`}>
             {enquiry === 'custom'
               ? 'Describe the problem you want solved. We will reply with questions or a proposed approach and a quote.'
               : 'Tell us what you need and we will get back to you.'}
-          </motion.p>
-          
+          </p>
+          <p className={`mt-6 ${type.body}`}>
+            We reply within one working day. You can also email{' '}
+            <a href="mailto:contact@joefergraphy.co.uk" className={type.link}>contact@joefergraphy.co.uk</a>.
+          </p>
+        </div>
+
+        <div className="lg:col-span-6 lg:col-start-7">
           {submitStatus === 'success' ? (
-            <motion.div 
-              className="border border-emerald-500/30 p-6 text-center"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ type: "spring", stiffness: 50 }}
-            >
-              <FiCheck className="text-emerald-400 mx-auto mb-4 text-3xl" />
-              <h3 className="font-mono text-sm uppercase tracking-[0.3em] mb-2">Message sent</h3>
-              <p className="text-foreground/60 text-sm mb-6">We&apos;ll be in touch shortly.</p>
-              <button 
-                onClick={() => setSubmitStatus(null)}
-                className="border border-foreground/30 px-5 py-2 font-mono text-[11px] uppercase tracking-[0.2em] transition-colors hover:border-foreground hover:text-foreground"
-              >
+            <div role="status">
+              <h2 className={type.heading}>Message sent</h2>
+              <p className={`mt-3 ${type.body}`}>We&apos;ll be in touch shortly.</p>
+              <button type="button" onClick={() => setSubmitStatus(null)} className={`mt-8 cursor-pointer ${type.button}`}>
                 Send another message
               </button>
-            </motion.div>
+            </div>
           ) : (
-            <motion.form 
-              onSubmit={handleSubmit}
-              className="space-y-8"
-              variants={containerVariants}
-              initial="hidden"
-              animate="visible"
-            >
-              <motion.fieldset variants={itemVariants}>
+            <form onSubmit={handleSubmit} className="space-y-8">
+              <fieldset>
                 <legend className={labelClass}>Enquiry</legend>
                 <div className="mt-3 flex flex-wrap gap-2">
-                  {ENQUIRY_TYPES.map((type) => (
+                  {ENQUIRY_TYPES.map((t) => (
                     <button
-                      key={type.id}
+                      key={t.id}
                       type="button"
-                      aria-pressed={enquiry === type.id}
-                      onClick={() => setEnquiry(type.id)}
-                      className={`border px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.2em] transition-colors ${
-                        enquiry === type.id
-                          ? 'border-foreground bg-foreground text-black'
-                          : 'border-foreground/25 text-foreground/70 hover:border-foreground/60'
+                      aria-pressed={enquiry === t.id}
+                      onClick={() => setEnquiry(t.id)}
+                      className={`min-h-11 cursor-pointer border px-4 text-[15px] ${
+                        enquiry === t.id ? 'border-white bg-white text-black' : 'border-white/40 text-white hover:border-white'
                       }`}
                     >
-                      {type.label}
+                      {t.label}
                     </button>
                   ))}
                 </div>
-              </motion.fieldset>
+              </fieldset>
 
-              <motion.div variants={itemVariants}>
+              <div>
                 <label htmlFor="name" className={labelClass}>Name</label>
-                <input
-                  type="text"
-                  id="name"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleChange}
-                  required
-                  className={inputClass}
-                />
-              </motion.div>
-              
-              <motion.div variants={itemVariants}>
+                <input type="text" id="name" name="name" autoComplete="name" value={formData.name} onChange={handleChange} required className={inputClass} />
+              </div>
+
+              <div>
                 <label htmlFor="email" className={labelClass}>Email</label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  required
-                  className={inputClass}
-                />
-              </motion.div>
-              
-              <motion.div variants={itemVariants}>
+                <input type="email" id="email" name="email" autoComplete="email" value={formData.email} onChange={handleChange} required className={inputClass} />
+              </div>
+
+              <div>
                 <label htmlFor="subject" className={labelClass}>Subject</label>
-                <input
-                  type="text"
-                  id="subject"
-                  name="subject"
-                  value={formData.subject}
-                  onChange={handleChange}
-                  required
-                  className={inputClass}
-                />
-              </motion.div>
-              
-              <motion.div variants={itemVariants}>
+                <input type="text" id="subject" name="subject" value={formData.subject} onChange={handleChange} required className={inputClass} />
+              </div>
+
+              <div>
                 <label htmlFor="message" className={labelClass}>Message</label>
                 <textarea
                   id="message"
                   name="message"
-                  rows={enquiry === 'custom' ? 7 : 5}
+                  rows={enquiry === 'custom' ? 6 : 4}
                   placeholder={enquiryType.placeholder}
                   value={formData.message}
                   onChange={handleChange}
                   required
                   className={`${inputClass} resize-none`}
                 />
-              </motion.div>
-              
+              </div>
+
               {submitStatus === 'error' && (
-                <motion.div 
-                  className="border border-signal/40 p-4 text-sm"
-                  initial={{ opacity: 0, x: -10 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <div className="flex items-start">
-                    <FiX className="text-signal mt-0.5 mr-2 flex-shrink-0" />
-                    <div>
-                      <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-signal">Message not sent</p>
-                      <p className="text-foreground/70 mt-1">{errorMessage || 'Please try again later.'}</p>
-                    </div>
-                  </div>
-                </motion.div>
+                <div role="alert" className="border-l-2 border-white pl-4">
+                  <p className="font-medium">Message not sent</p>
+                  <p className={type.body}>{errorMessage || 'Please try again later.'}</p>
+                </div>
               )}
-              
-              <motion.div variants={itemVariants}>
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="group inline-flex items-center gap-3 bg-foreground px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.2em] text-black transition-colors hover:bg-white/80 disabled:opacity-50"
-                >
-                  {isSubmitting ? (
-                    'Sending...'
-                  ) : (
-                    <>Send message <FiArrowRight className="transition-transform group-hover:translate-x-0.5" /></>
-                  )}
+
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+                <button type="submit" disabled={isSubmitting} className={`cursor-pointer disabled:opacity-50 ${type.button}`}>
+                  {isSubmitting ? 'Sending...' : 'Send message'}
                 </button>
-              </motion.div>
-            </motion.form>
+                <p className="text-[14px] text-white/60">
+                  We use your details only to reply. See our <a href="/privacy/" className={type.link}>privacy policy</a>.
+                </p>
+              </div>
+            </form>
           )}
-          
-          <motion.div 
-            className="mt-10 pt-6 border-t border-foreground/10"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.2, duration: 0.7 }}
-          >
-            <p className="font-mono text-[11px] uppercase tracking-[0.15em] text-foreground/40">
-              Or email{' '}
-              <a 
-                href="mailto:contact@joefergraphy.co.uk" 
-                className="text-foreground/80 normal-case tracking-normal hover:text-foreground transition-colors"
-              >contact@joefergraphy.co.uk</a>
-            </p>
-            <p className="mt-3 text-xs text-foreground/40">
-              We use your details only to reply. See our{' '}
-              <a href="/privacy/" className="underline underline-offset-4 hover:text-foreground transition-colors">privacy policy</a>.
-            </p>
-          </motion.div>
-          </div>
-        </motion.div>
+        </div>
       </div>
-    </div>
+    </PageShell>
   );
 }
